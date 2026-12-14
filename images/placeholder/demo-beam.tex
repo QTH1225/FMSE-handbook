@@ -1,0 +1,18 @@
+\documentclass[tikz]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{stanli}
+
+\begin{document}
+\begin{tikzpicture}[scale=0.95]
+    \point{a}{0}{0}
+    \point{b}{6}{0}
+    \beam{1}{a}{b}
+    \support{1}{a}
+    \support{2}{b}
+    \lineload{1}{a}{b}[0.75][0.75][0.15]
+    \notation{1}{a}{$q$}[above right=9.5mm and 28mm]
+    \notation{1}{a}{$A$}[below left=3mm and 1mm]
+    \notation{1}{b}{$B$}[below right=3mm and 1mm]
+    \dimensioning{1}{a}{b}{-1.4}[$l$]
+\end{tikzpicture}
+\end{document}

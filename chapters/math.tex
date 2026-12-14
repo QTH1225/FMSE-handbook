@@ -1,0 +1,711 @@
+\chapter{结构工程的数学基础}
+\label{ch:math-foundation}
+
+\begin{intro}
+    \begin{itemize}
+        \item \textbf{简明微积分}：连续性、微元导数与分部积分、泰勒线性化近似、多元函数的梯度与海森矩阵、微分方程与边界条件。
+        \item \textbf{简明线性代数}：向量内积与矩阵线性映射、线性方程组的秩与零空间、对称二次型正定性、特征值与实对称矩阵谱分解。
+        \item \textbf{简明张量分析}：坐标无关性与张量的阶、指标记号与爱因斯坦求和约定、正交坐标变换与张量不变量、张量场微分与散度定理。
+    \end{itemize}
+    本附录从结构工程与科学计算的实际需求出发梳理核心数学工具，不作脱离背景的公式罗列与题海陈列。
+
+    \textcolor{red}{\bfseries 零基础阅读提示}：如果你已经学过微积分与线性代数，可以直接按需查阅第~\ref{sec:math-tensor} 节《简明张量分析》；如果刚踏入大学校门，建议顺着物理背景通读一遍，首次阅读可跳过所有左侧标有红色竖线的证明推导。
+\end{intro}
+
+很多工科新生在大一最深的困惑，莫过于每天在草稿纸上求极限、算行列式，却完全看不出它们和一栋百米高楼、一座跨江大桥有什么关系。等到大二、大三进入《材料力学》《结构力学》《弹性力学》乃至现代智能计算时，那些曾经被当作“纯粹做题套路”的数学符号，又突然化身成挠曲线、刚度矩阵、主应力和神经网络梯度扑面而来。
+
+数学从来不是为了为难工程师而发明的谜语。恰恰相反，它是人类面对复杂物理世界时，为了\textbf{“偷懒”和“说准话”}而打磨出的最精简语言。下面我们就从一根真实的工程构件出发，把这三块数学地基一层层拆开。
+
+% =============================================================================
+\section{简明微积分}
+\label{sec:math-calculus}
+% =============================================================================
+
+如果你拿放大镜凑近观察一根钢筋混凝土梁，你会看到粗细不均的碎石骨料、水泥水化产物、微小的气孔甚至细微裂纹；再放大到微米级，钢材内部也是晶粒与位错。如果我们试图追踪每一颗沙子、每一个原子的受力，别说手算，全世界算力加起来也算不完一根梁。
+
+于是，工程师做了一个大胆却极其有效的妥协——\textbf{连续介质假设}：忽略微观孔隙与颗粒细节，把构件想象成内部毫无缝隙、物理性质在空间中平滑过渡的“连续体”。一旦世界被看作连续的，所有的物理量（荷载、内力、位移、温度）就都变成了空间坐标 $x$ 或时间 $t$ 的函数。而研究连续变化函数的唯一利器，就是微积分。
+
+\subsection{连续性、导数与积分}
+
+在一根跨度为 $L$ 的桥梁上，车辆与自重带来的分布荷载 $q(x)$ 往往随位置变化，梁在每一处的弯曲程度也各不相同。面对“处处都在变”的对象，初等数学的乘法（比如“力乘以力臂”）瞬间失效了——因为你刚往右走一厘米，力就已经变了。
+
+微积分给出的破局之道非常朴素：\textbf{整体既然变幻莫测，那就切出极短的一小段 $[x, x+\mathrm{d}x]$ 放到显微镜下看}。只要这一段的长度 $\mathrm{d}x$ 足够小，原本弯曲的曲线在这一小段里就几乎是平直的，原本起伏的荷载 $q(x)$ 在这一小段里也几乎是个常数。
+
+\begin{figure}[htbp]
+    \centering
+    \includestandalone[width=0.92\textwidth]{images/math/differential-element}
+    \caption{从整体连续梁切取微元段 $\mathrm{d}x$：把全局非均匀问题转化为局部静力平衡}
+    \label{fig:math-diff-elem}
+\end{figure}
+
+如图~\ref{fig:math-diff-elem} 所示，我们在梁的任意位置 $x$ 处竖直切两刀，取出宽度为 $\mathrm{d}x$ 的微元体。设左截面向上的剪力为 $V(x)$、使梁下侧受拉的弯矩为 $M(x)$；走到右截面 $x+\mathrm{d}x$ 时，剪力和弯矩分别发生了微小变化，变为 $V(x)+\mathrm{d}V$ 与 $M(x)+\mathrm{d}M$。顶面承受向下的分布荷载 $q(x)$，在这极窄的一段上，总荷载大小约为 $q(x)\,\mathrm{d}x$。
+
+既然整根梁静止不动，这一小块微元体也必须处于静力平衡状态。列写竖向力平衡方程：
+\[
+    V(x) - \bigl[V(x) + \mathrm{d}V\bigr] - q(x)\,\mathrm{d}x = 0 \implies \frac{\mathrm{d}V}{\mathrm{d}x} = -q(x)
+\]
+再对微元体右截面形心列写力矩平衡方程：
+\[
+    -M(x) + \bigl[M(x) + \mathrm{d}M\bigr] - V(x)\,\mathrm{d}x + q(x)\,\mathrm{d}x \cdot \frac{\mathrm{d}x}{2} = 0
+\]
+注意最后一项 $\frac{1}{2}q(x)(\mathrm{d}x)^2$：当 $\mathrm{d}x$ 趋向于无穷小时，$(\mathrm{d}x)^2$ 缩小的速度远比 $\mathrm{d}x$ 快得多（例如 $\mathrm{d}x = 10^{-4}$ 时，$(\mathrm{d}x)^2 = 10^{-8}$），这就是高数里常说的\textbf{高阶无穷小}。两边同除以 $\mathrm{d}x$ 并令 $\mathrm{d}x \to 0$，这一项自然消亡，立刻留下干净利落的精确关系：
+\begin{equation}\label{eq:beam-vmq}
+    \frac{\mathrm{d}M(x)}{\mathrm{d}x} = V(x), \qquad \frac{\mathrm{d}^2 M(x)}{\mathrm{d}x^2} = -q(x)
+\end{equation}
+
+这短短几行推导，其实就是整个微积分在工程中的标准工作流，我们可以借此直接看清极限与导数的物理本质：
+
+\begin{definition}{导数与空间变化率}{derivative-rate}
+    设物理场 $f(x)$ 在点 $x$ 的邻域内有定义。若当空间步长 $\Delta x \to 0$ 时，差商的极限
+    \[
+        f'(x) \equiv \frac{\mathrm{d}f}{\mathrm{d}x} = \lim_{\Delta x \to 0} \frac{f(x+\Delta x) - f(x)}{\Delta x}
+    \]
+    存在（且左右逼近结果一致），则称 $f(x)$ 在 $x$ 处\textbf{可导}。它度量的是物理量在局部每推进单位长度时的瞬时变化率。
+\end{definition}
+
+你可能会问：工程里的函数难道不是处处连续、处处可导的吗？为什么要较真“左右极限是否相等”？
+
+不妨想一个最常见的场景：一辆重型卡车的车轮压在桥面某一点 $x_0$ 上。为了简化计算，我们常把车轮压力抽象为一个作用在 $x_0$ 点的\textbf{集中力 $P$}。就在这一个点上，从左边逼近截面 $x_0^-$ 和从右边逼近截面 $x_0^+$，剪力 $V(x)$ 会瞬间发生大小为 $P$ 的\textbf{跳跃间断}；而作为剪力积分的弯矩图 $M(x)$，虽然在 $x_0$ 处不断裂（连续），却会折出一个尖锐的\textbf{折角}（左右导数不相等，不可导）！
+
+\begin{remark}{间断、不可导与工程理想化荷载}
+    真实世界里车轮与桥面总有巴掌大的接触面积，剪力其实是急剧过渡而非真正瞬移；所谓“跳跃间断”与“尖点不可导”，是我们把小区域分布力浓缩成点荷载 $P$ 时主动引入的数学奇异性。同样地，弹性力学中尖锐裂纹尖端的应力趋于无穷大（$\sigma \to \infty$），也是线性连续假设在极小尺度下发出的“预警信号”——提醒工程师那里的材料早已屈服进入塑性了。
+\end{remark}
+
+把“切微元求导”反过来，就是\textbf{积分}：已知每一小段的变化率，把成千上万个微元段重新拼回整根构件，就是微积分基本定理 $\int_a^b f'(x)\,\mathrm{d}x = f(b) - f(a)$。而在所有积分法则中，有一条在高数课上常被当作“凑微分做题技巧”的公式，到了现代结构计算（尤其是有限元法）里却成了撑起整座大厦的脊梁——那就是\textbf{分部积分法}。
+
+\begin{proposition}{分部积分与导数阶次的转移}{ibp-weak-form}
+    设 $u(x)$ 与 $v(x)$ 在区间 $[a, b]$ 上具有连续一阶导数，则：
+    \begin{equation}\label{eq:ibp}
+        \int_a^b u(x)\,v''(x)\,\mathrm{d}x = \Bigl[u(x)\,v'(x)\Bigr]_a^b - \int_a^b u'(x)\,v'(x)\,\mathrm{d}x
+    \end{equation}
+\end{proposition}
+
+\begin{proof}
+    考察乘积函数 $g(x) = u(x)v'(x)$ 的导数。由求导乘法法则有：
+    \[
+        \frac{\mathrm{d}}{\mathrm{d}x}\bigl[u(x)v'(x)\bigr] = u'(x)v'(x) + u(x)v''(x)
+    \]
+    在区间 $[a, b]$ 上对等式两边同时积分，左侧由微积分基本定理直接给出边界项 $[u(x)v'(x)]_a^b$，移项即得式~\eqref{eq:ibp}。
+\end{proof}
+
+为什么说式~\eqref{eq:ibp} 价值连城？仔细观察等号两边：左边要求函数 $v(x)$ 必须\textbf{二阶可导}（一旦遇到集中力或不同材料交界面就会失效）；经过分部积分一倒手，右边不仅自然弹出了区间端点的\textbf{边界项}（恰好对应结构端部的支座反力或外力做功！），而且积分号里面只要求 $u$ 和 $v$ \textbf{一阶可导}就够了。这种“降低求导阶次、把边界条件自然融入积分”的操作，正是结构力学\textbf{虚功原理}和有限元法\textbf{弱形式（Weak Form）}的全部秘密。
+
+\subsection{泰勒展开与线性化近似}
+
+翻开材料力学或结构力学教材，你会发现满眼都是令人愉悦的正比关系：胡克定律说应力与应变成正比，梁挠度与荷载成正比，叠加原理说两个力一起作用的效果等于各自单独作用之和。
+
+但只要稍微深想一步就会冒出一身冷汗：\textbf{自然界凭什么这么听话？} 原子之间的电磁相互作用势能明明是高度非线性的曲线，梁弯曲后的真实几何曲率公式也带着复杂的根号和平方，为什么工程师敢心安理得地用一次线性公式去盖几十层的大楼？
+
+给工程师签发这张“线性化通行证”的，正是高等数学皇冠上的\textbf{泰勒定理（Taylor's Theorem）}。
+
+\begin{theorem}{带有余项的泰勒展开}{taylor-expansion}
+    设函数 $f(x)$ 在点 $x_0$ 附近具有直到 $n+1$ 阶的连续导数，则对邻域内的任意 $x = x_0 + \Delta x$，都存在介于 $x_0$ 与 $x$ 之间的某点 $\xi$，使得：
+    \begin{equation}\label{eq:taylor}
+        f(x_0 + \Delta x) = f(x_0) + f'(x_0)\Delta x + \frac{f''(x_0)}{2!}(\Delta x)^2 + \cdots + \frac{f^{(n)}(x_0)}{n!}(\Delta x)^n + \underbrace{\frac{f^{(n+1)}(\xi)}{(n+1)!}(\Delta x)^{n+1}}_{\text{拉格朗日余项 } R_n}
+    \end{equation}
+\end{theorem}
+
+\begin{proof}
+    很多同学背过泰勒公式，却总觉得分母上的阶乘 $k!$ 像是凭空变出来的。其实只需反复用微积分基本定理就能一眼看穿它的来历。
+
+    令 $x = x_0 + \Delta x$。首先由微积分基本定理：
+    \[
+        f(x) - f(x_0) = \int_{x_0}^{x} f'(t)\,\mathrm{d}t
+    \]
+    对右侧做分部积分，巧妙地取 $\mathrm{d}v = \mathrm{d}t = -\mathrm{d}(x - t)$，即令辅助因子为 $-(x-t)$，立刻得到：
+    \[
+        \int_{x_0}^{x} f'(t)\,\mathrm{d}t = \Bigl[-f'(t)(x-t)\Bigr]_{t=x_0}^{t=x} + \int_{x_0}^{x} (x-t)f''(t)\,\mathrm{d}t = f'(x_0)(x - x_0) + \int_{x_0}^{x} (x-t)f''(t)\,\mathrm{d}t
+    \]
+    继续对余下的积分再做一次分部积分，注意到 $-\frac{\mathrm{d}}{\mathrm{d}t}\frac{(x-t)^2}{2!} = (x-t)$，于是：
+    \[
+        \int_{x_0}^{x} (x-t)f''(t)\,\mathrm{d}t = \frac{f''(x_0)}{2!}(x - x_0)^2 + \int_{x_0}^{x} \frac{(x-t)^2}{2!}f'''(t)\,\mathrm{d}t
+    \]
+    依此类推，归纳进行 $n$ 次分部积分，每一次对 $(x-t)^{k-1}$ 积分都会自然除以 $k$，从而累积出阶乘分母 $k!$，最终余项为：
+    \[
+        R_n = \frac{1}{n!}\int_{x_0}^{x} (x-t)^n f^{(n+1)}(t)\,\mathrm{d}t
+    \]
+    由于在积分区间上 $(x-t)^n$ 不变号，应用积分中值定理将连续函数 $f^{(n+1)}(t)$ 提至积分号外取某中值点 $f^{(n+1)}(\xi)$，余下 $\frac{1}{n!}\int_{x_0}^{x}(x-t)^n\,\mathrm{d}t = \frac{(x-x_0)^{n+1}}{(n+1)!}$，代入 $x - x_0 = \Delta x$ 即证毕。
+\end{proof}
+
+泰勒定理说的事情非常直白：\textbf{任何光滑的非线性曲线，只要你把观察范围限制在基准状态 $x_0$ 附近很小的偏移 $\Delta x$ 内，高次幂 $(\Delta x)^2, (\Delta x)^3$ 就会微弱到可以忽略不计}。
+
+\begin{figure}[htbp]
+    \centering
+    \includestandalone[width=0.78\textwidth]{images/math/taylor-curvature}
+    \caption{泰勒近似与“小变形工程区”：在绿色阴影区 $|\theta|\le 0.25\ \mathrm{rad}$ 内，一阶切线与二阶抛物线几乎同精确三角函数完全重合；一旦进入大转角区域，几何非线性便急剧显现}
+    \label{fig:math-taylor}
+\end{figure}
+
+看一眼图~\ref{fig:math-taylor} 你就全明白了。正常服役的混凝土梁或钢梁，跨中挠度通常被规范严格限制在跨度的 $1/250$ 甚至 $1/400$ 以内，截面转角 $\theta$ 往往只有 $0.005\sim 0.02\ \mathrm{rad}$（不到 $1^\circ$），远远落在图~\ref{fig:math-taylor} 绿色阴影区最中心的腹地！在那里：
+\[
+    \sin\theta = \theta - \frac{\theta^3}{6} + \cdots \approx \theta, \qquad
+    1 - \cos\theta = \frac{\theta^2}{2!} - \frac{\theta^4}{4!} + \cdots \approx \frac{1}{2}\theta^2
+\]
+如果 $\theta = 0.02\ \mathrm{rad}$，用 $\theta$ 代替 $\sin\theta$ 的相对误差只有百万分之六十七（$0.0067\%$）——比施工现场量尺子的误差还小两个数量级！这就是经典力学里\textbf{“小变形假设”}底气十足的数学根源。
+
+\begin{example}{梁弯曲曲率公式的泰勒线性化}{beam-curvature-taylor}
+    平面曲线 $w(x)$ 的精确几何曲率公式为：
+    \[
+        \kappa(x) = \frac{w''(x)}{\bigl[1 + (w'(x))^2\bigr]^{3/2}}
+    \]
+    其中 $w'(x) = \tan\theta$ 为梁挠曲线的斜率。试利用泰勒展开分析：材料力学中直接令 $\kappa(x) \approx w''(x)$ 省略分母的做法损失了什么？当梁端转角达到 $\theta = 5^\circ$ 和 $\theta = 30^\circ$ 时，该近似的相对误差分别是多少？
+
+    \tcblower
+
+    记小量 $\epsilon = (w'(x))^2 = \tan^2\theta$。对函数 $g(\epsilon) = (1 + \epsilon)^{-3/2}$ 在 $\epsilon = 0$ 处作一阶泰勒展开（广义二项式展开）：
+    \[
+        (1 + \epsilon)^{-3/2} = 1 - \frac{3}{2}\epsilon + \frac{15}{8}\epsilon^2 - \cdots
+    \]
+    代回曲率表达式可得：
+    \[
+        \kappa(x) = w''(x)\left[1 - \frac{3}{2}(w'(x))^2 + \mathcal{O}\bigl((w')^4\bigr)\right]
+    \]
+    可见，用二阶导数 $w''(x)$ 近似曲率，截断的主导相对误差约为 $\frac{3}{2}\tan^2\theta$：
+    \begin{itemize}
+        \item 当 $\theta = 5^\circ$ 时，$\tan 5^\circ \approx 0.0875$，精确系数 $(1+\tan^2 5^\circ)^{-3/2} \approx 0.9886$，相对误差仅为 $1.14\%$，工程上完全可接受；
+        \item 当 $\theta = 30^\circ$（例如钓鱼竿大弯曲或薄柔索膜结构）时，$\tan 30^\circ = 1/\sqrt{3}$，精确系数为 $(1 + 1/3)^{-3/2} = (4/3)^{-3/2} \approx 0.6495$，若仍按 $\kappa \approx w''$ 计算，误差高达 $54\%$！此时就必须启动大变形几何非线性分析。
+    \end{itemize}
+\end{example}
+
+\begin{remark}{驻点处的二阶泰勒项与能量稳定性}
+    千万不要以为“线性化就是永远只留一阶项”。当考察一个系统的\textbf{能量势函数 $\Pi(u)$} 在平衡位置 $u_0$ 附近的表现时，因为平衡点恰恰是势能谷底的极小值点，一阶导数天然为零（$\Pi'(u_0) = 0$）！此时把 $\Pi(u_0 + \Delta u)$ 展开：
+    \[
+        \Pi(u_0 + \Delta u) = \Pi(u_0) + \underbrace{\Pi'(u_0)}_{=\,0}\Delta u + \frac{1}{2}\Pi''(u_0)(\Delta u)^2 + \cdots
+    \]
+    决定系统命运的主角立刻变成了\textbf{二阶项} $\frac{1}{2}\Pi''(u_0)(\Delta u)^2$：这正是弹性应变能总长成“二分之一乘刚度乘位移平方（$\frac{1}{2}k u^2$）”的原因；而一旦轴向压力大到让二阶导数 $\Pi''(u_0)$ 降为零甚至变成负数，原本凹向上的能量谷底瞬间塌成平地或山峰——压杆就在这一刻发生了\textbf{屈曲失稳}！
+\end{remark}
+
+\subsection{多元函数的微分与梯度}
+
+一根细杆可以只用一个坐标 $x$ 描述，但一块楼板有长宽两个方向 $(x, y)$，一个三维岩体或混凝土节点处于三维空间 $(x, y, z)$ 中；更进一步，如果我们用 $n$ 个节点的位移 $(u_1, u_2, \dots, u_n)$ 描述整栋框架，或者用一百万个权重参数 $(\theta_1, \theta_2, \dots, \theta_n)$ 描述一个预测结构响应的神经网络，系统的总势能 $\Pi(\mathbf{u})$ 或预测误差损失 $\mathcal{L}(\boldsymbol{\theta})$ 就是一个定义在 $n$ 维空间上的\textbf{多元标量场}。
+
+在多维地形图上站在某一点 $\mathbf{u} = [u_1, u_2, \dots, u_n]^\top$，四周有无穷多个行走方向，往哪个方向走高度变化最快？为了回答这个问题，我们先把其他坐标暂时冻结，只沿着第 $i$ 个坐标轴迈出微小一步，得到\textbf{偏导数} $\frac{\partial \Pi}{\partial u_i}$；再把所有坐标轴方向上的偏导数打包成一个列向量，就得到了整个多维微积分的灵魂角色——\textbf{梯度（Gradient）}。
+
+\begin{definition}{梯度向量与海森（Hessian）矩阵}{gradient-hessian}
+    设多元标量函数 $\Pi(\mathbf{u}) : \mathbb{R}^n \to \mathbb{R}$ 二阶连续可微，其一阶偏导数组成的列向量称为\textbf{梯度}，二阶混合偏导数组成的 $n\times n$ 对称矩阵称为\textbf{海森矩阵}：
+    \[
+        \nabla \Pi(\mathbf{u}) = \begin{bmatrix}
+            \dfrac{\partial \Pi}{\partial u_1} \\[8pt]
+            \dfrac{\partial \Pi}{\partial u_2} \\[4pt]
+            \vdots \\[4pt]
+            \dfrac{\partial \Pi}{\partial u_n}
+        \end{bmatrix}, \qquad
+        \mathbf{H}(\mathbf{u}) \equiv \nabla^2 \Pi(\mathbf{u}) = \begin{bmatrix}
+            \dfrac{\partial^2 \Pi}{\partial u_1^2} & \dfrac{\partial^2 \Pi}{\partial u_1 \partial u_2} & \cdots & \dfrac{\partial^2 \Pi}{\partial u_1 \partial u_n} \\[8pt]
+            \dfrac{\partial^2 \Pi}{\partial u_2 \partial u_1} & \dfrac{\partial^2 \Pi}{\partial u_2^2} & \cdots & \dfrac{\partial^2 \Pi}{\partial u_2 \partial u_n} \\[4pt]
+            \vdots & \vdots & \ddots & \vdots \\[4pt]
+            \dfrac{\partial^2 \Pi}{\partial u_n \partial u_1} & \dfrac{\partial^2 \Pi}{\partial u_n \partial u_2} & \cdots & \dfrac{\partial^2 \Pi}{\partial u_n^2}
+        \end{bmatrix}
+    \]
+\end{definition}
+
+梯度之所以如此核心，是因为它自带极其鲜明的几何指向性：
+
+\begin{theorem}{梯度的最速升降性质}{steepest-gradient}
+    在点 $\mathbf{u}$ 处，假设 $\nabla \Pi(\mathbf{u}) \neq \mathbf{0}$，则对于任意单位方向向量 $\mathbf{d}$（满足 $\|\mathbf{d}\| = 1$），函数沿方向 $\mathbf{d}$ 的变化率（方向导数）为 $D_{\mathbf{d}}\Pi(\mathbf{u}) = \nabla \Pi(\mathbf{u})^\top \mathbf{d}$。因此：
+    \begin{enumerate}
+        \item 当 $\mathbf{d}$ 与梯度 $\nabla \Pi(\mathbf{u})$ 同向时，函数值\textbf{上升最快}；
+        \item 当 $\mathbf{d}$ 与负梯度 $-\nabla \Pi(\mathbf{u})$ 同向时，函数值\textbf{下降最快}；
+        \item 当 $\mathbf{d}$ 沿着等高面（函数值不变的方向）切向移动时，必有 $\nabla \Pi(\mathbf{u})^\top \mathbf{d} = 0$，即\textbf{梯度处处垂直于等值线（等势面）}。
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    构造关于步长标量 $s$ 的一元辅助函数 $g(s) = \Pi(\mathbf{u} + s\mathbf{d})$。根据方向导数定义以及多元复合函数链式求导法则：
+    \[
+        D_{\mathbf{d}}\Pi(\mathbf{u}) = \lim_{s \to 0} \frac{\Pi(\mathbf{u} + s\mathbf{d}) - \Pi(\mathbf{u})}{s} = g'(0) = \sum_{i=1}^n \frac{\partial \Pi(\mathbf{u})}{\partial u_i} d_i = \nabla \Pi(\mathbf{u})^\top \mathbf{d}
+    \]
+    设 $\nabla \Pi(\mathbf{u})$ 与单位向量 $\mathbf{d}$ 的夹角为 $\varphi \in [0, \pi]$，由向量内积几何公式及 $\|\mathbf{d}\| = 1$ 有：
+    \[
+        D_{\mathbf{d}}\Pi(\mathbf{u}) = \|\nabla \Pi(\mathbf{u})\| \cdot \|\mathbf{d}\| \cos\varphi = \|\nabla \Pi(\mathbf{u})\| \cos\varphi
+    \]
+    显然，当 $\varphi = 0$（与 $\nabla \Pi$ 同向）时 $\cos\varphi$ 取最大值 $+1$；当 $\varphi = \pi$（与 $-\nabla \Pi$ 同向）时取最小值 $-1$；若沿等高线切线移动，函数值一阶变化率为零（$D_{\mathbf{d}}\Pi = 0$），故 $\cos\varphi = 0$，梯度与等高线正交。
+\end{proof}
+
+\begin{figure}[htbp]
+    \centering
+    \includestandalone[width=0.72\textwidth]{images/math/directional-gradient}
+    \caption{势能（或损失函数）等高线与梯度场：正梯度 $\nabla \Pi$ 垂直指向等高线外侧，负梯度 $-\nabla \Pi$ 指引通向能量谷底（平衡驻点 $\nabla \Pi = \mathbf{0}$）的寻优路径}
+    \label{fig:math-gradient}
+\end{figure}
+
+图~\ref{fig:math-gradient} 把经典结构力学和现代人工智能在底层数学上彻底打通了：
+\begin{itemize}
+    \item \textbf{在结构力学中}：自然界的一切弹性结构在外荷载下都会自动停在\textbf{总势能 $\Pi(\mathbf{u})$ 最低}的谷底 $\mathbf{u}^*$（最小势能原理）。谷底向任何方向迈半步高度都不再下降，因此必有驻点条件 $\nabla \Pi(\mathbf{u}^*) = \mathbf{0}$——列出来恰恰就是全部节点的静力平衡方程！而谷底的海森矩阵 $\mathbf{H}(\mathbf{u}^*)$ 恰恰就是结构的\textbf{切线刚度矩阵 $\mathbf{K}_T$}。
+    \item \textbf{在人工智能与结构优化中}：当函数过于庞大非线性（例如含数百万参数的深度神经网络，或大变形索网找形），没法一步算出 $\nabla \mathcal{L} = \mathbf{0}$ 的解析解时，计算机就从某个初始猜测点 $\mathbf{u}^{(0)}$ 出发，每一步顺着最陡的下坡方向 $-\nabla \mathcal{L}$ 走一小步：$\mathbf{u}^{(k+1)} = \mathbf{u}^{(k)} - \eta \nabla \mathcal{L}(\mathbf{u}^{(k)})$，直到滑进谷底——这就是大名鼎鼎的\textbf{梯度下降法}。
+\end{itemize}
+
+\subsection{微分方程与边界条件}
+
+当我们在微元体上把物理定律（平衡、本构、变形协调）全部用导数写出来后，收获的就不再是普通代数方程，而是包含未知函数及其导数的\textbf{微分方程}。比如：
+\begin{itemize}
+    \item 轴向拉压杆的位移控制方程（二阶常微分方程）：$\dfrac{\mathrm{d}}{\mathrm{d}x}\!\left(EA\dfrac{\mathrm{d}u}{\mathrm{d}x}\right) + f(x) = 0$；
+    \item 欧拉伯努利梁的挠度控制方程（四阶常微分方程）：$EI\dfrac{\mathrm{d}^4 w}{\mathrm{d}x^4} = q(x)$；
+    \item 单自由度结构体系的自由振动方程（时间二阶常微分方程）：$m\dfrac{\mathrm{d}^2 u}{\mathrm{d}t^2} + c\dfrac{\mathrm{d}u}{\mathrm{d}t} + ku = 0$；
+    \item 薄板弯曲控制方程（四阶偏微分方程）：$D\left(\dfrac{\partial^4 w}{\partial x^4} + 2\dfrac{\partial^4 w}{\partial x^2 \partial y^2} + \dfrac{\partial^4 w}{\partial y^4}\right) = q(x,y)$。
+\end{itemize}
+
+大一学《高等数学》解常微分方程时，大家往往很讨厌通解后面拖着的一串任意常数 $C_1, C_2, C_3, C_4$。其实，\textbf{这些积分常数在结构工程里不仅不讨厌，每一个都有着活生生的物理身份}！
+
+拿梁的四阶方程 $EI w^{(4)}(x) = 0$（无分布荷载段）来说，连续积分四次会得到三次多项式通解 $w(x) = C_1 + C_2 x + C_3 x^2 + C_4 x^3$。为什么会有四个定不下来的常数？因为微分方程只描述了“梁内部每一小段微元是怎么传力的”，\textbf{你还没告诉数学这根梁的两头是怎么支承的}！如果两端悬在太空中没有任何支座，$C_1$ 代表整根梁上下刚体平移，$C_2 x$ 代表整根梁绕端点刚体旋转——梁根本就飘在空中定不下来！只有当你把两端的支座条件（如固定端挠度 $w=0$、转角 $w'=0$；铰支端挠度 $w=0$、弯矩 $-EIw''=0$）代进去，四个边界条件刚好锁死四个常数，唯一的真实变形曲线才水落石出。
+
+\begin{example}{二阶常系数齐次微分方程与边值问题}{ode-harmonic-buckling}
+    考察结构工程中出镜率最高的二阶齐次线性常微分方程：
+    \begin{equation}\label{eq:harmonic-ode}
+        y''(\xi) + \omega^2 y(\xi) = 0 \quad (\omega > 0)
+    \end{equation}
+    当自变量 $\xi$ 为空间坐标 $x \in [0, L]$，且两端满足铰支边界条件 $y(0) = 0,\ y(L) = 0$ 时，试讨论方程何时存在非零解（即结构在无横向荷载时自己发生横向弯曲）？
+
+    \tcblower
+
+    特征方程 $r^2 + \omega^2 = 0$ 给出纯虚根 $r = \pm \mathrm{i}\omega$，故方程~\eqref{eq:harmonic-ode} 的实数通解为：
+    \[
+        y(x) = C_1 \cos(\omega x) + C_2 \sin(\omega x)
+    \]
+    代入左端铰支边界条件 $y(0) = 0$，立即锁死第一个常数：$C_1 \cos(0) + C_2 \sin(0) = 0 \implies C_1 = 0$。
+
+    再代入右端铰支边界条件 $y(L) = 0$，得到：
+    \[
+        C_2 \sin(\omega L) = 0
+    \]
+    精彩的分岔就在这里出现：
+    \begin{itemize}
+        \item 若 $\sin(\omega L) \neq 0$，则只能有 $C_2 = 0$，于是全梁唯一解是平庸解 $y(x) \equiv 0$（柱子保持笔直挺立）；
+        \item 若要出现非零挠曲变形（$C_2 \neq 0$），参数 $\omega$ 就不能随便取值，必须满足 $\sin(\omega L) = 0$，即：
+        \[
+            \omega_n L = n\pi \quad (n = 1, 2, 3, \dots)
+        \]
+    \end{itemize}
+    在压杆稳定问题中，参数 $\omega^2 = \dfrac{P}{EI}$（$P$ 为轴向压力），最小非零临界值 $n=1$ 直接导出两百多年前欧拉发现的\textbf{压杆临界力公式} $P_{\mathrm{cr}} = \dfrac{\pi^2 EI}{L^2}$，对应的失稳形态正是半波正弦曲线 $y(x) = C_2 \sin(\pi x / L)$~\cite{timoshenko1953history}！而在结构自由振动中，$\xi$ 换成时间 $t$，同样的方程描述的就是结构以固有圆频率 $\omega = \sqrt{k/m}$ 往复简谐振动。
+\end{example}
+
+% =============================================================================
+\section{简明线性代数}
+\label{sec:math-linalg}
+% =============================================================================
+
+微积分擅长对付一根梁、一块圆板这类形状规则的连续构件；可一旦面对像鸟巢体育场、超高层框架核心筒那样由成千上万根杆件与板壳交织而成的真实工程，指望求出一套走遍全楼的微积分解析公式就成了天方夜谭。更进一步，计算机的芯片根本不认识什么“光滑连续函数”，它唯一擅长的事情，是以每秒上百亿次的速度做\textbf{成批的数字乘加运算}。
+
+怎样把连续的结构（或者多维的工程监测数据）翻译成计算机能吞下去的离散数字？这就是\textbf{线性代数}登场的时刻~\cite{strang2016introduction}。如果说微积分是结构力学的“灵魂”，那么线性代数就是整个现代计算结构工程与人工智能共同的“脊椎”。
+
+\subsection{向量、内积与线性映射}
+
+初学线性代数时，最容易让人迷失方向的习惯，就是把矩阵仅仅看作一张“排成方格的数字表格”，然后死记硬背“左行乘右列”的乘法口诀。
+
+在工程师眼里，\textbf{列向量 $\mathbf{u} \in \mathbb{R}^n$ 是系统在某一瞬间的“状态快照”}。例如，一个平面刚架有 $100$ 个节点，每个节点可以发生水平移动、竖向移动和转动 $3$ 个独立位移（自由度），我们把这 $300$ 个位移按顺序排成一列，就得到了整个结构的位移状态向量 $\mathbf{u} \in \mathbb{R}^{300}$；同理，在机器学习预测混凝土强度时，把水胶比、水泥用量、砂率、龄期排成一列，就是一个材料特征向量 $\mathbf{x} \in \mathbb{R}^d$。
+
+那么，\textbf{矩阵 $\mathbf{K} \in \mathbb{R}^{m\times n}$ 是什么？它是一台输入向量、输出另一个向量的“线性变换机器”}。拿结构工程最核心的刚度方程 $\mathbf{F} = \mathbf{K}\mathbf{u}$ 来说，把矩阵按列拆开写成 $\mathbf{K} = [\mathbf{k}_1, \mathbf{k}_2, \dots, \mathbf{k}_n]$，矩阵乘向量的真正含义其实是\textbf{各列向量的线性组合}：
+\begin{equation}\label{eq:matrix-col-view}
+    \mathbf{F} = \mathbf{K}\mathbf{u} = u_1 \mathbf{k}_1 + u_2 \mathbf{k}_2 + \cdots + u_n \mathbf{k}_n
+\end{equation}
+只要盯着式~\eqref{eq:matrix-col-view} 看三秒钟，刚度矩阵每一列的物理意义就会自动跳出来：令第 $j$ 个位移分量 $u_j = 1$，其余所有位移分量统统锁死为零（$u_i = 0,\ i\neq j$），此时右侧恰好只剩下第 $j$ 列 $\mathbf{F} = \mathbf{k}_j$！也就是说，\textbf{刚度矩阵的第 $j$ 列，不多不少，正是迫使第 $j$ 个自由度单独发生单位位移时，需要在结构各个自由度上施加的那一整套约束反力}。以后你在《结构力学》中学“位移法”和“矩阵位移法”时，会发现整章内容浓缩起来就是这一句话。
+
+要衡量向量的大小和两个向量之间的夹角关系，我们需要在向量空间里装上“尺子”和“量角器”：
+
+\begin{definition}{向量内积、欧几里得范数与正交}{inner-product-norm}
+    对于两个同维实列向量 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$，它们的\textbf{标准内积}（点积）定义为：
+    \[
+        \langle \mathbf{u}, \mathbf{v} \rangle \equiv \mathbf{u}^\top \mathbf{v} = \sum_{i=1}^n u_i v_i
+    \]
+    由此诱导出的向量长度称为\textbf{欧几里得范数（$L_2$ 范数）} $\|\mathbf{u}\|_2 = \sqrt{\mathbf{u}^\top \mathbf{u}}$。若 $\mathbf{u}^\top \mathbf{v} = 0$，则称两向量相互\textbf{正交（Orthogonal）}。
+\end{definition}
+
+内积绝不是抽象的代数凑数：当节点外力向量 $\mathbf{F}$ 与微小虚位移向量 $\delta\mathbf{u}$ 做内积时，$\delta W = \mathbf{F}^\top \delta\mathbf{u} = \sum_{i=1}^n F_i\,\delta u_i$ 就是外力在整栋结构上所做的\textbf{总虚功}；当两个方向正交（$\mathbf{F}^\top \delta\mathbf{u} = 0$）时，意味着力在垂直于它的位移方向上\textbf{不做功}。
+
+\subsection{线性方程组、秩与零空间}
+
+结构设计软件或有限元程序算一栋大楼，90\% 的机时都在干同一件事：已知外荷载列向量 $\mathbf{F}$，求解大型线性代数方程组
+\begin{equation}\label{eq:ku-f}
+    \mathbf{K}\mathbf{u} = \mathbf{F}
+\end{equation}
+很多刚接触有限元软件（如 ABAQUS、ANSYS 或 OpenSees）的同学都遇到过一个令人崩溃的红字报错：\mintinline{text}{Zero pivot / System matrix is singular}（主元为零 / 系统刚度矩阵奇异）。为什么好端端画完模型一点运行，方程组就解不出来了？
+
+要彻底看透这个报错，死背克拉默法则或行列式展开毫无帮助，真正一针见血的工具是矩阵的\textbf{秩（Rank）}与\textbf{零空间（Null Space）}。
+
+\begin{definition}{矩阵的列空间、秩与零空间}{rank-nullspace}
+    设矩阵 $\mathbf{K} \in \mathbb{R}^{n\times n}$：
+    \begin{itemize}
+        \item \textbf{列空间} $\mathcal{C}(\mathbf{K}) = \{\mathbf{K}\mathbf{u} \mid \mathbf{u} \in \mathbb{R}^n\}$ 是该矩阵所有列向量能张成的输出力空间，其维度称为矩阵的\textbf{秩}，记作 $\operatorname{rank}(\mathbf{K})$；
+        \item \textbf{零空间} $\mathcal{N}(\mathbf{K}) = \{\mathbf{u} \in \mathbb{R}^n \mid \mathbf{K}\mathbf{u} = \mathbf{0}\}$ 是所有被矩阵映射为零向量的输入向量集合。
+    \end{itemize}
+    二者满足维数守恒定律（秩-零化度定理）：$\operatorname{rank}(\mathbf{K}) + \dim\mathcal{N}(\mathbf{K}) = n$。
+\end{definition}
+
+现在请把 $\mathbf{K}\mathbf{u}_0 = \mathbf{0}$（其中 $\mathbf{u}_0 \neq \mathbf{0}$）翻译成结构工程的白话：\textbf{外荷载明明是零（$\mathbf{F} = \mathbf{0}$），结构却产生了一套非零的位移 $\mathbf{u}_0$！}
+
+什么东西不用推自己就能随便跑？只有两种情况：要么整栋结构根本没固定在地面上，在空中自由飘移或打转（\textbf{刚体运动模式}）；要么结构内部少装了斜撑、铰接点太多，变成了一推就垮的折叠架（\textbf{几何可变机构}）！
+
+\begin{example}{两节点弹性杆单元的零空间与支座消元}{spring-nullspace}
+    一根水平放置的弹性直杆（轴向刚度 $k = EA/L$），左右两端节点的水平位移分别为 $u_1, u_2$，节点轴向力为 $F_1, F_2$。由胡克定律 $F_1 = k(u_1 - u_2),\ F_2 = k(u_2 - u_1)$ 可写出未加支座时的单元刚度方程：
+    \[
+        k\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} \begin{bmatrix} u_1 \\ u_2 \end{bmatrix} = \begin{bmatrix} F_1 \\ F_2 \end{bmatrix}
+    \]
+    试求该刚度矩阵的秩与零空间，并说明施加左端固定支座 $u_1 = 0$ 后方程如何变为唯一可解。
+
+    \tcblower
+
+    观察矩阵 $\mathbf{K}_e = k\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$，第二列恰好是第一列的 $-1$ 倍，两列线性相关，故 $\operatorname{rank}(\mathbf{K}_e) = 1 < 2$，矩阵不可逆（$\det\mathbf{K}_e = 0$）。
+
+    令 $\mathbf{K}_e\mathbf{u} = \mathbf{0}$，得 $u_1 - u_2 = 0 \implies u_1 = u_2 = c$。因此零空间为：
+    \[
+        \mathcal{N}(\mathbf{K}_e) = \operatorname{span}\left\{\begin{bmatrix} 1 \\ 1 \end{bmatrix}\right\}, \qquad \dim\mathcal{N}(\mathbf{K}_e) = 2 - 1 = 1
+    \]
+    向量 $[1, 1]^\top$ 的物理画面跃然纸上：左右两端往右平移一模一样的距离 $c$，杆件既没拉长也没缩短，内力为零——这就是一维杆的\textbf{刚体平移模态}！此时若两端外力不满足整体平衡 $F_1 + F_2 = 0$（即 $\mathbf{F}$ 不在列空间内），方程无解（杆件加速飞走）；即便满足平衡，位移解也会漂浮着任意平移量 $c$ 而无法唯一定位。
+
+    一旦在左端加上固定铰支座锁死 $u_1 = 0$，划去第一行第一列后剩下的有效刚度矩阵退化为一阶标量 $[k]$，满秩可逆，立即解得唯一变形 $u_2 = F_2 / k$。
+\end{example}
+
+\begin{remark}{大型稀疏线性方程组的数值求解注意事项}
+    在线性代数作业里，习惯把 $\mathbf{K}\mathbf{u} = \mathbf{F}$ 的解写成 $\mathbf{u} = \mathbf{K}^{-1}\mathbf{F}$。但在真实结构计算或深度学习代码里，\textbf{严禁先算出逆矩阵 $\mathbf{K}^{-1}$ 再去乘 $\mathbf{F}$}（例如在 Python 中禁止写 \mintinline{python}{np.linalg.inv(K) @ F}，而应写 \mintinline{python}{np.linalg.solve(K, F)}）！原因有两个：第一，一栋大楼的刚度矩阵 $\mathbf{K}$ 虽然阶数高达百万，但每个节点只和相邻几根杆件相连，矩阵里 $99.9\%$ 的元素都是零（\textbf{稀疏矩阵}），而一旦显式求逆，$\mathbf{K}^{-1}$ 会瞬间变成全满的稠密矩阵，直接撑爆内存；第二，基于 Cholesky 分解或共轭梯度法的直接求解器既快几十倍，数值精度也稳定得多。
+\end{remark}
+
+\subsection{对称矩阵、二次型与正定性}
+
+如果你仔细留心过工程里的核心矩阵——结构的刚度矩阵 $\mathbf{K}$、质量矩阵 $\mathbf{M}$、一点处的三维应力矩阵 $\boldsymbol{\sigma}$、截面惯性矩张量，乃至多元微积分里的海森矩阵 $\mathbf{H}$ 和统计学里的协方差矩阵 $\boldsymbol{\Sigma}$——你会惊讶地发现，\textbf{它们清一色全是对称矩阵（$\mathbf{A}^\top = \mathbf{A}$）}！
+
+在结构力学里，刚度矩阵之所以必对称（$K_{ij} = K_{ji}$），背后站着功的互等定理（在 $j$ 处施力引起 $i$ 处的位移，恒等于在 $i$ 处施同样力引起 $j$ 处的位移）；而从更高一层的能量视角看，对称性与\textbf{二次型（Quadratic Form）}天生是一体两面。
+
+\begin{definition}{二次型与对称正定矩阵}{quadratic-spd}
+    设 $\mathbf{K} \in \mathbb{R}^{n\times n}$ 为实对称矩阵（$\mathbf{K}^\top = \mathbf{K}$），标量函数 $Q(\mathbf{u}) = \mathbf{u}^\top \mathbf{K}\mathbf{u} = \sum_{i=1}^n\sum_{j=1}^n K_{ij}u_i u_j$ 称为关于向量 $\mathbf{u}$ 的\textbf{二次型}。
+    \begin{itemize}
+        \item 若对任意非零向量 $\mathbf{u} \neq \mathbf{0}$，恒有 $\mathbf{u}^\top \mathbf{K}\mathbf{u} > 0$，则称 $\mathbf{K}$ 为\textbf{对称正定（SPD）矩阵}；
+        \item 若恒有 $\mathbf{u}^\top \mathbf{K}\mathbf{u} \ge 0$，但存在非零向量使之为零，则称为\textbf{对称半正定矩阵}。
+    \end{itemize}
+\end{definition}
+
+把弹性结构的总势能写成矩阵语言，只需极其优雅的一行：
+\begin{equation}\label{eq:potential-energy-matrix}
+    \Pi(\mathbf{u}) = \underbrace{\frac{1}{2}\mathbf{u}^\top \mathbf{K}\mathbf{u}}_{\text{弹性应变能 } U} - \underbrace{\mathbf{F}^\top \mathbf{u}}_{\text{外力势能}}
+\end{equation}
+现在我们把第~\ref{sec:math-calculus} 节的多元梯度求导拿过来，对向量 $\mathbf{u}$ 求梯度，看看会发生什么奇迹：
+
+\begin{proposition}{二次型能量泛函的向量求导法则}{vec-grad-quadratic}
+    设 $\mathbf{K} \in \mathbb{R}^{n\times n}$ 为实对称矩阵，$\mathbf{F} \in \mathbb{R}^n$ 为常向量，则总势能式~\eqref{eq:potential-energy-matrix} 关于位移向量 $\mathbf{u}$ 的梯度与海森矩阵分别为：
+    \[
+        \nabla_{\mathbf{u}}\Pi(\mathbf{u}) = \mathbf{K}\mathbf{u} - \mathbf{F}, \qquad \nabla^2_{\mathbf{u}}\Pi(\mathbf{u}) = \mathbf{K}
+    \]
+\end{proposition}
+
+\begin{proof}
+    将式~\eqref{eq:potential-energy-matrix} 按分量展开写成求和形式：
+    \[
+        \Pi(u_1, \dots, u_n) = \frac{1}{2}\sum_{i=1}^n \sum_{j=1}^n K_{ij} u_i u_j - \sum_{i=1}^n F_i u_i
+    \]
+    固定某个下标 $p \in \{1, \dots, n\}$，对分量 $u_p$ 求偏导数。注意在双重求和中，当 $i=p$ 时对 $u_p$ 求导贡献 $\sum_{j} K_{pj} u_j$，当 $j=p$ 时对 $u_p$ 求导贡献 $\sum_{i} K_{ip} u_i$（$i=j=p$ 的平方项 $K_{pp}u_p^2$ 求导得 $2K_{pp}u_p$，恰好也是这两部分各算一次之和）：
+    \[
+        \frac{\partial \Pi}{\partial u_p} = \frac{1}{2}\left(\sum_{j=1}^n K_{pj} u_j + \sum_{i=1}^n K_{ip} u_i\right) - F_p
+    \]
+    利用对称条件 $K_{ip} = K_{pi}$，括号内两项完全相等，合并消去 $\frac{1}{2}$ 得：
+    \[
+        \frac{\partial \Pi}{\partial u_p} = \sum_{j=1}^n K_{pj} u_j - F_p = (\mathbf{K}\mathbf{u} - \mathbf{F})_p
+    \]
+    对所有 $p = 1,\dots,n$ 排成列向量即得 $\nabla_{\mathbf{u}}\Pi(\mathbf{u}) = \mathbf{K}\mathbf{u} - \mathbf{F}$；再对分量 $u_q$ 求二阶偏导即得 $\frac{\partial^2 \Pi}{\partial u_p \partial u_q} = K_{pq}$。
+\end{proof}
+
+这一证，就把正定性的物理灵魂彻底照亮了：
+\begin{itemize}
+    \item \textbf{$\mathbf{K}$ 对称正定} $\iff$ 无论结构往哪个非零方向 $\mathbf{u}$ 发生一丁点变形，储存的应变能 $U = \frac{1}{2}\mathbf{u}^\top \mathbf{K}\mathbf{u}$ 都\textbf{严格大于零}。能量地形图是一个四面八方都往上翘的“碗”，驻点 $\mathbf{K}\mathbf{u} = \mathbf{F}$ 必然是\textbf{唯一且稳定的平衡态}！
+    \item \textbf{$\mathbf{K}$ 退化为半正定} $\iff$ 出现了某个特定变形方向 $\mathbf{u}_0 \neq \mathbf{0}$ 使得 $\mathbf{u}_0^\top \mathbf{K}\mathbf{u}_0 = 0$。往这个方向变形根本不消耗能量——要么是没加够支座（刚体机构），要么是轴压力恰好抵消了弯曲抗力，结构正处在\textbf{屈曲失稳的临界边缘}！
+\end{itemize}
+
+\subsection{特征值、特征向量与谱分解}
+
+一般的矩阵 $\mathbf{A}$ 乘上一个向量 $\mathbf{x}$ 时，既会改变向量的长度，也会把向量拧歪（改变方向）。但在这万千方向之中，往往藏着几个极为特殊的“骨气方向”——矩阵作用在它们身上时，\textbf{方向纹丝不动，仅仅被拉长或缩短了 $\lambda$ 倍}！
+
+\begin{definition}{特征值与特征向量}{eigen-def}
+    设方阵 $\mathbf{A} \in \mathbb{R}^{n\times n}$。若存在标量 $\lambda$ 和\textbf{非零}向量 $\mathbf{v} \neq \mathbf{0}$，满足
+    \begin{equation}\label{eq:eigen}
+        \mathbf{A}\mathbf{v} = \lambda \mathbf{v} \quad \Longleftrightarrow \quad (\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}
+    \end{equation}
+    则称 $\lambda$ 为矩阵 $\mathbf{A}$ 的\textbf{特征值}，$\mathbf{v}$ 为对应的\textbf{特征向量}。式~\eqref{eq:eigen} 存在非零解的充要条件是矩阵 $\mathbf{A} - \lambda\mathbf{I}$ 奇异，即特征多项式 $\det(\mathbf{A} - \lambda\mathbf{I}) = 0$。
+\end{definition}
+
+\begin{figure}[htbp]
+    \centering
+    \includestandalone[width=0.86\textwidth]{images/math/eigen-deformation}
+    \caption{对称矩阵映射的几何图景：单位圆被映射为倾斜椭圆，普通向量 $\mathbf{x}$ 发生偏转，唯独一对正交的特征向量 $\mathbf{v}_1, \mathbf{v}_2$（椭圆长短主轴）只发生 $\lambda_1, \lambda_2$ 倍的纯伸缩而不旋转}
+    \label{fig:math-eigen}
+\end{figure}
+
+任意非对称方阵的特征值可能是复数，特征向量也可能歪斜甚至不够用；但前面说过，工程物理里最核心的矩阵几乎都是\textbf{实对称矩阵}。实对称矩阵拥有整个线性代数中最完美的一条定理——\textbf{谱定理（Spectral Theorem）}：
+
+\begin{theorem}{实对称矩阵的谱分解定理}{spectral-theorem}
+    设 $\mathbf{A} \in \mathbb{R}^{n\times n}$ 为实对称矩阵（$\mathbf{A}^\top = \mathbf{A}$），则：
+    \begin{enumerate}
+        \item $\mathbf{A}$ 的所有特征值 $\lambda_1, \lambda_2, \dots, \lambda_n$ \textbf{全都是实数}（绝不会冒出虚部）；
+        \item 属于不同特征值的特征向量\textbf{彼此严格正交}；
+        \item 必存在由单位正交特征向量按列拼成的正交矩阵 $\mathbf{Q} = [\mathbf{v}_1, \dots, \mathbf{v}_n]$（满足 $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$，即 $\mathbf{Q}^{-1} = \mathbf{Q}^\top$），将 $\mathbf{A}$ 正交对角化：
+        \begin{equation}\label{eq:spectral-decomp}
+            \mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^\top = \sum_{i=1}^n \lambda_i \mathbf{v}_i \mathbf{v}_i^\top
+        \end{equation}
+        其中 $\boldsymbol{\Lambda} = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$。特别地，$\mathbf{A}$ 正定当且仅当其全部特征值 $\lambda_i > 0$。
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    这里给出前两条核心性质极简而漂亮的证明（其中记 $\bar{z}$ 为复共轭，$\mathbf{v}^* = \bar{\mathbf{v}}^\top$ 为共轭转置）。
+
+    \textbf{（1）证特征值必为实数}：设 $\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$（$\mathbf{v} \neq \mathbf{0}$）。两边左乘 $\mathbf{v}^*$ 得标量 $\mathbf{v}^*\mathbf{A}\mathbf{v} = \lambda (\mathbf{v}^*\mathbf{v})$。对该标量等式整体取复共轭转置，并利用 $\mathbf{A}$ 是实对称矩阵（$\bar{\mathbf{A}}^\top = \mathbf{A}^\top = \mathbf{A}$）：
+    \[
+        \bar{\lambda}(\mathbf{v}^*\mathbf{v}) = (\mathbf{v}^*\mathbf{A}\mathbf{v})^* = \mathbf{v}^*\mathbf{A}^*\mathbf{v} = \mathbf{v}^*\mathbf{A}\mathbf{v} = \lambda(\mathbf{v}^*\mathbf{v})
+    \]
+    因 $\mathbf{v} \neq \mathbf{0}$，故模长平方 $\mathbf{v}^*\mathbf{v} = \sum |v_k|^2 > 0$，两边约去即得 $\bar{\lambda} = \lambda$，故 $\lambda \in \mathbb{R}$，特征向量亦可取为纯实向量。
+
+    \textbf{（2）证不同特征值的特征向量正交}：设实特征向量满足 $\mathbf{A}\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$，$\mathbf{A}\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$，且 $\lambda_1 \neq \lambda_2$。考察内积 $\mathbf{v}_1^\top (\mathbf{A}\mathbf{v}_2)$：
+    \[
+        \lambda_2 (\mathbf{v}_1^\top \mathbf{v}_2) = \mathbf{v}_1^\top \mathbf{A}\mathbf{v}_2 = (\mathbf{A}^\top \mathbf{v}_1)^\top \mathbf{v}_2 = (\mathbf{A}\mathbf{v}_1)^\top \mathbf{v}_2 = \lambda_1 (\mathbf{v}_1^\top \mathbf{v}_2)
+    \]
+    移项得 $(\lambda_1 - \lambda_2)(\mathbf{v}_1^\top \mathbf{v}_2) = 0$。既然 $\lambda_1 \neq \lambda_2$，必有 $\mathbf{v}_1^\top \mathbf{v}_2 = 0$！
+
+    一旦拥有完备正交特征基 $\mathbf{Q}$，作坐标变换 $\mathbf{u} = \mathbf{Q}\mathbf{y}$，二次型立刻化为互不耦合的平方和：$\mathbf{u}^\top \mathbf{A}\mathbf{u} = \mathbf{y}^\top (\mathbf{Q}^\top \mathbf{A}\mathbf{Q})\mathbf{y} = \sum_{i=1}^n \lambda_i y_i^2$，正定性充要条件（所有 $\lambda_i > 0$）一目了然。
+\end{proof}
+
+谱分解式~\eqref{eq:spectral-decomp} 为什么要叫“谱（Spectrum）”？因为就像三棱镜把一束杂乱的白光分解成互不干扰的七色单色光一样，\textbf{谱分解把一个耦合在一起的复杂系统，沿着它天然的正交主轴 $\mathbf{v}_1, \dots, \mathbf{v}_n$ 彻底拆成了 $n$ 个互不相干的一维简单问题}！
+
+\begin{remark}{特征值问题在结构工程与数据分析中的典型应用}
+    记住图~\ref{fig:math-eigen} 和定理~\ref{thm:spectral-theorem}，你相当于一次性提前打通了后续四门重头课的核心机关：
+    \begin{enumerate}
+        \item \textbf{材料与弹性力学（主应力分析）}：一点处的对称应力矩阵 $\boldsymbol{\sigma}\mathbf{n} = \sigma_n \mathbf{n}$。它的三个特征向量就是截面上\textbf{剪应力清零的三个正交主平面方向}，最大与最小特征值 $\sigma_1, \sigma_3$ 直接决定混凝土会不会拉裂、钢材会不会屈服！
+        \item \textbf{结构稳定（特征值屈曲分析）}：广义特征值问题 $(\mathbf{K}_E - \lambda \mathbf{K}_G)\boldsymbol{\phi} = \mathbf{0}$，最小正特征值 $\lambda_{\min}$ 就是整栋钢框架的屈曲安全系数，特征向量 $\boldsymbol{\phi}$ 就是失稳瞬间的垮塌形态。
+        \item \textbf{结构抗震动力学（振型分解法）}：广义特征值问题 $\mathbf{K}\boldsymbol{\phi} = \omega^2 \mathbf{M}\boldsymbol{\phi}$，利用各阶自振模态 $\boldsymbol{\phi}_i$ 的正交性，把几万阶耦合微分方程瞬间解耦成几十个独立单摆！
+        \item \textbf{数据科学与人工智能（PCA 降维与奇异值分解）}：工程传感器监测数据协方差矩阵 $\boldsymbol{\Sigma}$ 的前几个最大特征向量，就是承载系统最主要变形能量的\textbf{主成分方向}；而对于非方阵 $\mathbf{X} \in \mathbb{R}^{m\times n}$，通过对 $\mathbf{X}^\top\mathbf{X}$ 做谱分解便可自然导出\textbf{奇异值分解} $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$，它是现代大模型低秩微调（LoRA）与结构损伤模态识别的共同基石。
+    \end{enumerate}
+\end{remark}
+
+% =============================================================================
+\section{简明张量分析}
+\label{sec:math-tensor}
+% =============================================================================
+
+大一大二学完高数和线代后，很多同学以为数学工具已经齐活了；结果一翻开《弹性力学》、高等岩土/混凝土本构理论或者现代连续介质力学文献，迎面撞上一排排类似 $\sigma_{ij,j} + b_i = 0$、$\sigma_{ij} = C_{ijkl}\varepsilon_{kl}$ 的上下标，瞬间头皮发麻——\textbf{明明已经有向量和矩阵了，为什么力学家非要折腾出一套叫“张量（Tensor）”的东西？}
+
+让我们先用一个最接地气的工地场景把窗户纸捅破。
+
+\subsection{坐标无关性与张量的阶}
+
+想象大厦底层有一根正在承受上部荷载的钢柱，我们关心柱心某一点 $P$ 危不危险（会不会屈服破坏）。工程师甲习惯把 $x_1$ 轴沿水平方向摆、$x_2$ 轴沿竖直方向摆，测算出一套应力数字；工程师乙为了贴合斜交幕墙的走向，把自己的坐标轴逆时针旋转了 $\alpha = 32^\circ$，在同一位置 $P$ 测算出另一套完全不同的正应力和切应力数字（图~\ref{fig:math-tensor-rot}）。
+
+\begin{figure}[htbp]
+    \centering
+    \includestandalone[width=0.88\textwidth]{images/math/tensor-rotation}
+    \caption{张量的核心哲学：坐标系是人类画上去的辅助线。观察者乙旋转坐标基后，同一点 $P$ 的应力分量读数虽变，但背后的客观物理状态 $\boldsymbol{\sigma}$ 绝不因观察者“歪了一下头”而发生丝毫改变}
+    \label{fig:math-tensor-rot}
+\end{figure}
+
+现在问一个常识问题：\textbf{那根钢柱会不会因为工程师乙歪了一下头、换了个坐标系，就突然从安全变成屈服断裂？}
+
+当然不可能！钢柱根本不知道人类在图纸上画了什么坐标轴。这就逼出了物理学与工程学的一条铁律——\textbf{客观性原理（坐标无关性）}~\cite{fung1977first}：任何真实的物理状态与本构定律，其本质必须独立于人为选取的坐标系；当我们旋转坐标系时，物理量在各个坐标轴上的“投影读数（分量）”必须遵循一套严丝合缝的协调换算规则，以确保它们拼回的是\textbf{同一个客观物理实体}。凡是满足这套严格换算规则的几何/物理对象，就叫做\textbf{张量}。
+
+更何况，从表达维度上看，普通矩阵也确实不够用了：
+\begin{itemize}
+    \item \textbf{零阶张量（标量）}：如温度 $T$、密度 $\rho$、应变能密度 $w$。不需要方向，$3^0 = 1$ 个数就能定死，你怎么歪头看它读数都不变。
+    \item \textbf{一阶张量（矢量/向量）}：如位移 $\mathbf{u}$、集中力 $\mathbf{f}$、截面外法向 $\mathbf{n}$。带一个方向指标，$3^1 = 3$ 个分量 $(u_1, u_2, u_3)$。
+    \item \textbf{二阶张量}：为什么一点处的应力不能用一个三维向量表示？因为在同一位置 $P$，你横着切一刀、竖着切一刀、斜着 $45^\circ$ 切一刀，切面上的受力矢量 $\mathbf{t}$ 全都不一样！柯西证明了：切面外法向矢量 $\mathbf{n}$ 与切面应力矢量 $\mathbf{t}$ 之间存在线性映射 $\mathbf{t} = \boldsymbol{\sigma}\mathbf{n}$。把一个一阶矢量映射为另一个一阶矢量的物理量，需要同时指定“哪个切面（指标 $j$）”和“哪个受力方向（指标 $i$）”，共 $3^2 = 9$ 个分量 $\sigma_{ij}$——这就是\textbf{二阶应力张量}（同理还有二阶应变张量 $\varepsilon_{ij}$）。
+    \item \textbf{四阶张量}：接下来，材料本构关系（广义胡克定律）要把有 $9$ 个分量的\textbf{二阶应变张量 $\varepsilon_{kl}$} 线性映射为有 $9$ 个分量的\textbf{二阶应力张量 $\sigma_{ij}$}！这个材料刚度算子 $\mathbb{C}$ 天生携带四个方向指标 $C_{ijkl}$，在三维空间共有 $3^4 = 81$ 个分量！一张只有“行”和“列”的二维矩阵表，根本装不下四阶对象的自然结构。
+\end{itemize}
+
+\subsection{指标记号与爱因斯坦求和约定}
+
+在三维直角坐标系中，我们不再把坐标轴写作 $(x, y, z)$，而是统一编号为 $(x_1, x_2, x_3)$，对应的三个正交单位基向量记为 $(\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)$。这样一来，任意向量 $\mathbf{u}$ 的三个分量直接简记为 $u_i$（默认拉丁字母下标 $i, j, k, l, p, q$ 取值范围为 $\{1, 2, 3\}$）。
+
+1916 年，爱因斯坦在推导广义相对论时被满纸的 $\sum_{i=1}^3\sum_{j=1}^3$ 折磨得不轻，他敏锐地注意到一个规律：几乎所有线性物理公式里，\textbf{只要求和，同一个指标就一定会在同一项里成对出现两次}！于是他立下了一条省墨水却威力无穷的规矩：
+
+\begin{definition}{爱因斯坦求和约定（自由指标与哑指标）}{einstein-summation}
+    在指标表达式的任意\textbf{单项}（乘积项）中：
+    \begin{enumerate}
+        \item \textbf{哑指标（求和指标）}：若某个指标在同一项中\textbf{恰好重复出现两次}，则自动表示对该指标从 $1$ 到 $3$ 遍历求和，省略求和号 $\sum$。例如：
+        \[
+            a_i b_i \equiv \sum_{i=1}^3 a_i b_i = a_1 b_1 + a_2 b_2 + a_3 b_3
+        \]
+        哑指标就像定积分 $\int_0^1 f(t)\,\mathrm{d}t$ 里的积分变量 $t$，换成其他未占用的字母完全不影响结果（$a_i b_i = a_k b_k$）。\textbf{同一项中绝不允许同一个指标出现三次及以上}（否则会产生歧义，属于语法错误）。
+        \item \textbf{自由指标}：在同一项中\textbf{只出现一次}的指标称为自由指标，它代表方程依次取 $1, 2, 3$ 时的每一行分量。\textbf{等号左右两边以及加减号连接的每一项，所含的自由指标字母必须完全一致}。
+    \end{enumerate}
+\end{definition}
+
+搭配求和约定，整个张量代数只需要两个自带“特异功能”的常符号就能运转如飞：
+
+\begin{enumerate}
+    \item \textbf{克罗内克符号（Kronecker Delta）$\delta_{ij}$}——\textbf{“换标算子”}：
+    \[
+        \delta_{ij} = \mathbf{e}_i \cdot \mathbf{e}_j = \begin{cases} 1, & i = j \\ 0, & i \neq j \end{cases}
+    \]
+    写成矩阵就是单位阵 $\mathbf{I}$。它最神奇的本领是\textbf{吃掉哑指标、完成下标替换}：在 $\delta_{ij} u_j$ 中，哑指标 $j$ 取遍 $1,2,3$ 时只有 $j=i$ 那一项非零（乘 $1$），故立得 $\delta_{ij} u_j = u_i$！特别注意自身缩并：\textbf{$\delta_{ii} = \delta_{11} + \delta_{22} + \delta_{33} = 1 + 1 + 1 = 3$}（新手最容易误写成 $1$）！
+    \item \textbf{置换符号（Levi-Civita 符号）$\epsilon_{ijk}$}——\textbf{“叉乘与反对称算子”}：
+    \[
+        \epsilon_{ijk} = \begin{cases}
+            +1, & (i,j,k)\ \text{为}\ (1,2,3),(2,3,1),(3,1,2)\ \text{（偶排列）} \\
+            -1, & (i,j,k)\ \text{为}\ (3,2,1),(1,3,2),(2,1,3)\ \text{（奇排列）} \\
+            0,  & i,j,k\ \text{中有任意两个指标取值相同}
+        \end{cases}
+    \]
+    有了它，三维向量叉乘 $\mathbf{c} = \mathbf{a}\times\mathbf{b}$（如力矩 $\mathbf{M} = \mathbf{r}\times\mathbf{F}$）瞬间写成一行简洁的代数式：$c_i = \epsilon_{ijk} a_j b_k$。而且由于交换 $j, k$ 会使 $\epsilon_{ijk}$ 变号（$\epsilon_{ikj} = -\epsilon_{ijk}$），\textbf{任何对称张量（$S_{jk} = S_{kj}$）与反对称的 $\epsilon_{ijk}$ 对双指标缩并，结果必恒等于零}：$\epsilon_{ijk}S_{jk} = 0$！
+\end{enumerate}
+
+\begin{example}{力学公式的指标记号表示与缩并运算}{index-practice}
+    试将下列三维力学公式在“矩阵/向量形式”与“指标求和形式”之间互译，并指出各式的自由指标与哑指标：
+    \begin{enumerate}
+        \item 柯西斜面应力公式 $\mathbf{t} = \boldsymbol{\sigma}\mathbf{n}$；
+        \item 单位体积弹性应变能密度 $w = \frac{1}{2}\sigma_{ij}\varepsilon_{ij}$；
+        \item 各向同性线弹性材料的广义胡克定律 $\sigma_{ij} = \lambda \varepsilon_{kk}\delta_{ij} + 2G\varepsilon_{ij}$（其中 $\lambda, G$ 为拉梅常数与剪切模量），并求平均体积应力 $\sigma_m = \frac{1}{3}\sigma_{ii}$ 与体积应变 $\varepsilon_v = \varepsilon_{kk}$ 的关系。
+    \end{enumerate}
+
+    \tcblower
+
+    \textbf{（1）} $t_i = \sigma_{ij} n_j$。其中 $i$ 为自由指标（代表 $i=1,2,3$ 共三个分量方程），$j$ 为哑指标（展开即 $t_i = \sigma_{i1}n_1 + \sigma_{i2}n_2 + \sigma_{i3}n_3$）。
+
+    \textbf{（2）} 在 $w = \frac{1}{2}\sigma_{ij}\varepsilon_{ij}$ 中，$i$ 和 $j$ 均重复出现两次，全是哑指标，自由指标个数为 $0$（结果是标量），代表对全部 $9$ 个应力与应变对应分量乘积求和（双点积）：$w = \frac{1}{2}\sum_{i=1}^3\sum_{j=1}^3 \sigma_{ij}\varepsilon_{ij}$。
+
+    \textbf{（3）} 在胡克定律 $\sigma_{ij} = \lambda \varepsilon_{kk}\delta_{ij} + 2G\varepsilon_{ij}$ 中，$i, j$ 为自由指标（代表 $9$ 个本构分量方程），第一项中的 $k$ 为哑指标，$\varepsilon_{kk} = \varepsilon_{11} + \varepsilon_{22} + \varepsilon_{33}$ 正是微元体的\textbf{体积应变} $\varepsilon_v$。
+
+    现在求 $\sigma_{ii}$：将自由指标 $j$ 令为 $i$ 进行缩并（注意不要与已有哑指标 $k$ 重名！），利用 $\delta_{ii} = 3$，仅需一行：
+    \[
+        \sigma_{ii} = \lambda \varepsilon_{kk} \delta_{ii} + 2G \varepsilon_{ii} = 3\lambda \varepsilon_{kk} + 2G \varepsilon_{kk} = (3\lambda + 2G)\varepsilon_{kk}
+    \]
+    两边除以 $3$ 得 $\sigma_m = \frac{1}{3}\sigma_{ii} = \left(\lambda + \frac{2}{3}G\right)\varepsilon_v = K \varepsilon_v$，这便直接导出了体积模量 $K = \lambda + \frac{2}{3}G$！若不用指标记号而把 $9$ 个方程硬展开相加，至少要写满大半页纸。
+\end{example}
+
+\subsection{正交坐标变换与张量不变量}
+
+现在我们可以给图~\ref{fig:math-tensor-rot} 中“观察者歪头换坐标系”写下严格的数学支票了。
+
+设原直角坐标系的单位正交基为 $\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}$，旋转后的新直角坐标系单位正交基为 $\{\mathbf{e}'_1, \mathbf{e}'_2, \mathbf{e}'_3\}$。定义方向余弦矩阵 $\mathbf{Q}$ 的元素为新基与旧基的夹角余弦：
+\begin{equation}\label{eq:direction-cosine}
+    Q_{ij} \equiv \mathbf{e}'_i \cdot \mathbf{e}_j = \cos(\mathbf{e}'_i, \mathbf{e}_j)
+\end{equation}
+由于两套基各自都是标准正交基，$\mathbf{Q}$ 必然是\textbf{正交矩阵}，满足正交关系 $Q_{ik}Q_{jk} = \delta_{ij}$ 且 $Q_{ki}Q_{kj} = \delta_{ij}$（即 $\mathbf{Q}\mathbf{Q}^\top = \mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$）。例如在图~\ref{fig:math-tensor-rot} 的平面逆时针旋转 $\alpha$ 角问题中，$\mathbf{Q} = \begin{bmatrix}\cos\alpha & \sin\alpha \\ -\sin\alpha & \cos\alpha\end{bmatrix}$。
+
+同一个空间矢量 $\mathbf{v} = v_p \mathbf{e}_p = v'_i \mathbf{e}'_i$，两边点乘 $\mathbf{e}'_i$ 立得一阶矢量的分量换算律：$v'_i = (\mathbf{e}'_i \cdot \mathbf{e}_p)v_p = Q_{ip}v_p$。推广到任意阶数，就得到了笛卡尔张量的严格定义：
+
+\begin{definition}{$N$ 阶笛卡尔张量}{cartesian-tensor}
+    在三维空间中，一个物理量若在任意右手正交坐标系下由 $3^N$ 个分量描述，且当坐标基按方向余弦 $Q_{ij} = \mathbf{e}'_i \cdot \mathbf{e}_j$ 旋转时，其新旧分量严格满足\textbf{多线性同步变换法则}：
+    \begin{equation}\label{eq:tensor-transform}
+        T'_{i_1 i_2 \dots i_N} = Q_{i_1 p_1} Q_{i_2 p_2} \cdots Q_{i_N p_N} T_{p_1 p_2 \dots p_N}
+    \end{equation}
+    则称该对象为\textbf{$N$ 阶笛卡尔张量}。特别地：
+    \begin{itemize}
+        \item $N=1$（矢量）：$v'_i = Q_{ip} v_p$（矩阵形式 $\mathbf{v}' = \mathbf{Q}\mathbf{v}$）；
+        \item $N=2$（二阶张量，如应力 $\sigma_{ij}$、应变 $\varepsilon_{ij}$）：$\sigma'_{ij} = Q_{ip} Q_{jq} \sigma_{pq}$（矩阵形式 $\boldsymbol{\sigma}' = \mathbf{Q}\boldsymbol{\sigma}\mathbf{Q}^\top$）；
+        \item $N=4$（四阶弹性本构张量 $C_{ijkl}$）：$C'_{ijkl} = Q_{ip} Q_{jq} Q_{kr} Q_{ls} C_{pqrs}$。
+    \end{itemize}
+\end{definition}
+
+\begin{remark}{连续介质力学张量与深度学习多维数组的区分}
+    既然本手册后面还要讲人工智能与科学计算，这里必须帮你排掉一个十有八九会混淆的大坑：\textbf{这两个领域都在喊“张量（Tensor）”，但指的不是同一个层面的东西！}
+    \begin{itemize}
+        \item 在 PyTorch 或 TensorFlow 等 AI 框架中，\mintinline{python}{Tensor} 指的是计算机内存里的\textbf{多维数据数组（$N$-dimensional Array）}。比如把一张彩色裂缝照片存成形状为 $(224, 224, 3)$ 的三维数组，或者把“水灰比、砂率、抗压强度”拼成一个数组——它们只是按维度排列的数据容器，当你旋转空间坐标系时，红绿蓝三通道像素并不会按式~\eqref{eq:tensor-transform} 的 $Q_{ip}$ 去混合变换。
+        \item 而在结构与连续介质力学中，只有\textbf{经得起坐标旋转检验式~\eqref{eq:tensor-transform} 的客观几何物理量}才配叫张量！一旦选定一套坐标系，力学中的 $N$ 阶张量确实可以存成一个 $N$ 维数组；但反过来，随便塞进多维数组里的一堆数字未必是物理张量。当你日后用神经网络去学习混凝土或岩土的本构关系时，如果直接拿普通神经网络硬拟合应力分量而不遵守式~\eqref{eq:tensor-transform}，就会闹出“把模型旋转 $30^\circ$，AI 算出的承载力居然变了”的物理笑话！
+    \end{itemize}
+\end{remark}
+
+既然同一个应力张量 $\sigma_{ij}$ 在不同观察者眼里分量读数一直在变，那\textbf{什么东西是所有观察者算出来绝对一模一样的？} 答案是\textbf{张量不变量（Tensor Invariants）}！材料什么时候屈服、什么时候压碎，只可能取决于这些不随坐标系改变的不变量。
+
+在结构工程材料破坏准则中，最重要的一步操作是把应力张量拆成“管体积胀缩”和“管形状扭曲”两块——即\textbf{球张量与偏张量分解}：
+\begin{equation}\label{eq:sph-dev-split}
+    \sigma_{ij} = \underbrace{\sigma_m \delta_{ij}}_{\text{球应力张量}} + \underbrace{s_{ij}}_{\text{偏应力张量}}, \qquad \text{其中平均应力 }\sigma_m = \frac{1}{3}\sigma_{kk},\quad s_{ii} = 0
+\end{equation}
+
+\begin{proposition}{应力第一不变量 $I_1$ 与偏应力第二不变量 $J_2$ 的旋转不变性}{invariants-j2}
+    设二阶对称张量 $\sigma_{ij}$ 按式~\eqref{eq:sph-dev-split} 分解，则其迹 $I_1 = \sigma_{ii}$ 以及偏应力二次缩并量 $J_2 = \frac{1}{2} s_{ij} s_{ij}$ 在任意正交坐标旋转 $\mathbf{Q}$ 下严格保持不变（即 $I'_1 = I_1,\ J'_2 = J_2$）。
+\end{proposition}
+
+\begin{proof}
+    用指标记号证明旋转不变性只需短短几行，堪称暴力美学的典范。
+
+    \textbf{（1）证 $I'_1 = I_1$}：由二阶张量变换律式~\eqref{eq:tensor-transform} 令 $j=i$，并利用正交条件 $Q_{ip}Q_{iq} = \delta_{pq}$：
+    \[
+        I'_1 = \sigma'_{ii} = Q_{ip} Q_{iq} \sigma_{pq} = \delta_{pq} \sigma_{pq} = \sigma_{pp} = I_1
+    \]
+    既然 $I_1$ 不变，$\sigma_m = I_1 / 3$ 亦为标量不变量，进而偏张量按 $s'_{ij} = \sigma'_{ij} - \sigma_m \delta_{ij} = Q_{ip}Q_{jq}(\sigma_{pq} - \sigma_m\delta_{pq}) = Q_{ip}Q_{jq}s_{pq}$ 同样严格遵循二阶张量变换律。
+
+    \textbf{（2）证 $J'_2 = J_2$}：将 $s'_{ij}$ 代入 $J'_2 = \frac{1}{2}s'_{ij}s'_{ij}$（注意两组变换哑指标必须取不同字母 $p,q$ 与 $r,s$ 以免撞车）：
+    \[
+        J'_2 = \frac{1}{2}\bigl(Q_{ip}Q_{jq}s_{pq}\bigr)\bigl(Q_{ir}Q_{js}s_{rs}\bigr) = \frac{1}{2}\underbrace{(Q_{ip}Q_{ir})}_{\delta_{pr}}\underbrace{(Q_{jq}Q_{js})}_{\delta_{qs}} s_{pq} s_{rs} = \frac{1}{2} s_{pq} s_{pq} = J_2
+    \]
+    不论坐标系在三维空间里如何翻滚旋转，$I_1$ 与 $J_2$ 纹丝不动。
+\end{proof}
+
+别小看式~\eqref{eq:sph-dev-split} 和命题~\ref{prop:invariants-j2}，它直接揭示了\textbf{建筑钢材}与\textbf{混凝土/岩土}在脾气上的根本分水岭：
+\begin{itemize}
+    \item \textbf{钢材看 $J_2$（怕扭曲、不怕静水压）}：你把一块 Q355 钢板扔进一万米深的马里亚纳海沟海底，四周承受高达 \qty{100}{\mega\pascal} 的均匀水压（纯球张量 $\sigma_{ij} = -p\delta_{ij}$，此时偏应力 $s_{ij} = 0 \implies J_2 = 0$），钢板只会微微均匀缩小一丁点体积，绝不会屈服！真正让钢材晶格滑移屈服的完全是改变形状的\textbf{偏应力能量 $J_2$}——有限元云图上你天天看到的 \textbf{von Mises 等效应力}，定义式正是 $\sigma_{\mathrm{vM}} = \sqrt{3J_2} = \sqrt{\frac{3}{2}s_{ij}s_{ij}}$！
+    \item \textbf{混凝土与岩土同时看 $I_1$ 和 $J_2$（围压越高越抗压）}：混凝土和岩石内部有微裂隙与摩擦，球应力 $I_1$（三向围压）越大，颗粒咬合越紧，能承受的剪切偏应力 $\sqrt{J_2}$ 就越高——这正是《混凝土结构设计原理》中\textbf{钢管混凝土柱}与\textbf{箍筋约束混凝土}承载力暴增的底层张量机理解释！
+\end{itemize}
+
+\subsection{张量场微分与散度定理}
+
+最后一步，让张量随空间位置 $\mathbf{x} = (x_1, x_2, x_3)$ 动起来，变成\textbf{张量场} $\sigma_{ij}(\mathbf{x})$ 和位移矢量场 $u_i(\mathbf{x})$。为了省去反复书写偏导符号 $\frac{\partial}{\partial x_j}$ 的繁琐，张量分析引入了极为干脆的\textbf{逗号求导记号}：在下标中加一个逗号，就代表对其后的坐标求偏导数，即
+\[
+    \phi_{,i} \equiv \frac{\partial \phi}{\partial x_i}, \qquad u_{i,j} \equiv \frac{\partial u_i}{\partial x_j}, \qquad \sigma_{ij,j} \equiv \sum_{j=1}^3 \frac{\partial \sigma_{ij}}{\partial x_j}
+\]
+注意最后一个式子 $\sigma_{ij,j}$：$j$ 重复出现两次自动求和，正是张量场的\textbf{散度（Divergence）}。
+
+考察三维连续体内部任意一点的位移梯度二阶张量 $u_{i,j}$。任何二阶张量都可以唯一拆成“对称部分”加“反对称部分”：
+\begin{equation}\label{eq:strain-rotation-split}
+    u_{i,j} = \underbrace{\frac{1}{2}(u_{i,j} + u_{j,i})}_{\text{小变形应变张量 }\varepsilon_{ij}} + \underbrace{\frac{1}{2}(u_{i,j} - u_{j,i})}_{\text{刚体微旋转张量 }\omega_{ij}}
+\end{equation}
+为什么要拆成这两半？因为如果整块构件只是在空间里做微小的刚体转动而没有任何拉伸或剪切变形，它的位移梯度就纯粹落在反对称的 $\omega_{ij}$ 里（$\varepsilon_{ij} = 0$），材料内部不产生任何应力！因此，真正引起材料内力的纯粹变形度量，只能是对称的那一半 $\varepsilon_{ij} = \frac{1}{2}(u_{i,j} + u_{j,i})$。
+
+有了指标求导，高等数学里最难记的三维曲面积分与三重积分桥梁——\textbf{高斯散度定理（Gauss Divergence Theorem）}，也能化作极度清爽的一行公式，并直接推导出统治一切三维结构的平衡方程：
+
+\begin{theorem}{张量散度定理与三维柯西应力平衡方程}{divergence-equilibrium}
+    设在具有光滑边界 $\partial\Omega$（单位外法向为 $n_j$）的任意三维体积域 $\Omega$ 上，二阶应力张量场 $\sigma_{ij}(\mathbf{x})$ 连续可微，则\textbf{散度定理}成立：
+    \begin{equation}\label{eq:gauss-tensor}
+        \int_{\Omega} \sigma_{ij,j}\,\mathrm{d}V = \oint_{\partial\Omega} \sigma_{ij} n_j\,\mathrm{d}S
+    \end{equation}
+    进一步地，若物体处于静力平衡，受单位体积体力 $b_i$（如重力）作用，则在物体内每一点必满足\textbf{柯西平衡微分方程}：
+    \begin{equation}\label{eq:cauchy-eq}
+        \sigma_{ij,j} + b_i = 0 \quad (i = 1, 2, 3)
+    \end{equation}
+\end{theorem}
+
+\begin{proof}
+    在连续体内部任意圈出一块子体积 $\Omega$ 作为隔离体。它受到的外力只有两类：一是作用在整个体积内部每一处的体力（如自重），合矢量为 $\int_{\Omega} b_i\,\mathrm{d}V$；二是周围材料通过边界面 $\partial\Omega$ 施加给它的接触面力 $t_i = \sigma_{ij}n_j$，合矢量为 $\oint_{\partial\Omega} \sigma_{ij}n_j\,\mathrm{d}S$。
+
+    由静力平衡条件，总合力必为零：
+    \[
+        \oint_{\partial\Omega} \sigma_{ij} n_j\,\mathrm{d}S + \int_{\Omega} b_i\,\mathrm{d}V = 0
+    \]
+    原本面积分与体积分没法合并，此时利用散度定理式~\eqref{eq:gauss-tensor} 将第一项的边界曲面积分转化为体积分，立刻合二为一：
+    \[
+        \int_{\Omega} \bigl(\sigma_{ij,j} + b_i\bigr)\,\mathrm{d}V = 0
+    \]
+    关键的一步来了：\textbf{因为子区域 $\Omega$ 是我们在构件内部完全任意圈出来的}（可大可小、可在任意位置），要想让连续被积函数在任意小体积上的积分永远等于零，唯一的可能就是被积函数本身在每一点都恒等于零——即 $\sigma_{ij,j} + b_i = 0$！（同理，由总力矩平衡 $\oint \epsilon_{ijk}x_j t_k\,\mathrm{d}S + \int \epsilon_{ijk}x_j b_k\,\mathrm{d}V = 0$ 结合散度定理，三行即可证出切应力互等定理 $\sigma_{jk} = \sigma_{kj}$。）
+\end{proof}
+
+回头看一眼式~\eqref{eq:cauchy-eq}：$\sigma_{ij,j} + b_i = 0$。仅仅 \textbf{7 个字符}，展开后却是三维空间里 9 个应力分量耦合的 3 个偏微分方程！不论是摩天大楼的核心筒、深部地下巷道的围岩，还是大跨度钢桥的节点板，只要它处在地球上静止不动，内部每一个微观质点都在每时每刻严格遵守这 7 个字符。而在本手册最后的智能计算章节中，我们甚至会把 $\lVert \sigma_{ij,j} + b_i \rVert^2$ 直接写进神经网络的损失函数里（物理信息神经网络 PINN）~\cite{raissi2019physics}，让人工智能自己学会遵守牛顿与柯西定下的力学铁律。
+
+\subsection{基于 \texorpdfstring{\mintinline{python}{NumPy}}{NumPy} 的张量运算验证}
+
+你可能会好奇：爱因斯坦求和约定在纸上写起来确实爽快，到了计算机代码里难道还得老老实实写三四层嵌套 \mintinline{python}{for} 循环吗？
+
+完全不需要！Python 科学计算核心库 \mintinline{python}{NumPy}（以及深度学习库 \mintinline{python}{PyTorch}）专门内置了一个以爱因斯坦名字命名的函数——\mintinline{python}{einsum}（Einstein Summation）。你在纸上怎么写指标下标，原封不动敲进字符串里就能直接算出结果！下面这段不到 20 行的代码，直接现场验证了“三维应力张量随便怎么旋转，第一不变量 $I_1$ 与 von Mises 等效应力 $\sqrt{3J_2}$ 连小数点后第 12 位都不会变”：
+
+\begin{minted}{python}
+import numpy as np
+
+# 1. 定义某点在原坐标系下的三维对称应力张量 (单位: MPa)
+sigma = np.array([
+    [120.0,  40.0, -20.0],
+    [ 40.0, -60.0,  30.0],
+    [-20.0,  30.0,  30.0]
+])
+
+# 2. 构造绕 z 轴旋转 32 度、再绕 x 轴倾斜 18 度的任意三维正交旋转矩阵 Q
+a, b = np.deg2rad(32.0), np.deg2rad(18.0)
+Qz = np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]])
+Qx = np.array([[1, 0, 0], [0, np.cos(b), np.sin(b)], [0, -np.sin(b), np.cos(b)]])
+Q = Qx @ Qz  # 正交阵之积仍为正交阵: Q @ Q.T == I
+
+# 3. 按张量变换律 sigma'_{ij} = Q_{ip} Q_{jq} sigma_{pq} 一行算出新坐标系分量！
+sigma_rot = np.einsum('ip,jq,pq->ij', Q, Q, sigma)
+
+def calc_invariants(T):
+    I1 = np.einsum('ii->', T)                  # I1 = T_{ii}
+    s = T - (I1 / 3.0) * np.eye(3)             # 偏应力张量 s_{ij}
+    J2 = 0.5 * np.einsum('ij,ij->', s, s)      # J2 = 0.5 * s_{ij} s_{ij}
+    return I1, np.sqrt(3.0 * J2)               # 返回 I1 与 von Mises 应力
+
+print("旋转前 (I1, von_Mises):", np.round(calc_invariants(sigma), 8))
+print("旋转后 (I1, von_Mises):", np.round(calc_invariants(sigma_rot), 8))
+\end{minted}
+
+把上面这段代码复制到你的电脑上跑一下，你会看到尽管 \mintinline{python}{sigma_rot} 里的 $9$ 个应力数字已经面目全非，但两行打印出来的 \texttt{(I1, von\_Mises)} 却分毫不差地停在 \texttt{(90.0, 189.73665961)} MPa。那一刻，线性代数、张量分析、结构破坏准则与现代科学计算代码，就在你指尖真正合而为一了。

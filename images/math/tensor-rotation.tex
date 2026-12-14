@@ -1,0 +1,70 @@
+\documentclass[tikz, border=4pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta, calc}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\small]
+    % ================== 左侧：原基坐标系 (e1, e2) ==================
+    \begin{scope}
+        \draw[->, gray!80!black, semithick] (-2.2, -1.45) -- (-1.1, -1.45) node[right] {$\mathbf{e}_1$};
+        \draw[->, gray!80!black, semithick] (-2.2, -1.45) -- (-2.2, -0.35) node[above] {$\mathbf{e}_2$};
+
+        \fill[blue!7] (-0.70, -0.70) rectangle (0.70, 0.70);
+        \draw[thick, blue!65!black] (-0.70, -0.70) rectangle (0.70, 0.70);
+        \fill[black] (0,0) circle (1.5pt) node[below right=1pt, font=\footnotesize] {$P$};
+
+        \draw[->, thick, blue!70!black] (0.70, 0) -- (1.42, 0) node[right] {$\sigma_{11}$};
+        \draw[->, thick, blue!70!black] (-0.70, 0) -- (-1.42, 0);
+        \draw[->, thick, blue!70!black] (0, 0.70) -- (0, 1.42) node[above] {$\sigma_{22}$};
+        \draw[->, thick, blue!70!black] (0, -0.70) -- (0, -1.42);
+
+        \draw[->, semithick, orange!85!black] (0.86, -0.45) -- (0.86, 0.48)
+            node[above right=-1pt and 1pt, font=\footnotesize] {$\sigma_{12}$};
+        \draw[->, semithick, orange!85!black] (-0.86, 0.45) -- (-0.86, -0.45);
+        \draw[->, semithick, orange!85!black] (-0.45, 0.86) -- (0.45, 0.86);
+        \draw[->, semithick, orange!85!black] (0.45, -0.86) -- (-0.45, -0.86);
+
+        \node[below] at (-0.1, -1.85) {\textbf{(a) 观察者甲的坐标基 $\{\mathbf{e}_1,\mathbf{e}_2\}$}};
+    \end{scope}
+
+    % ================== 中间变换关系提示 ==================
+    \node[align=center, font=\footnotesize] at (3.55, 0.10)
+        {同一物理点 $P$\\[2pt]
+         $\boldsymbol{\sigma}$ \textbf{客观不变}\\[4pt]
+         $\xleftrightarrow{\ \sigma'_{ij}=Q_{ip}Q_{jq}\sigma_{pq}\ }$\\[2pt]
+         仅分量读数改变};
+
+    % ================== 右侧：旋转角 alpha = 32 度后的新基 (e'1, e'2) ==================
+    \begin{scope}[xshift=8.2cm]
+        \draw[->, dashed, gray!55] (-2.35, -1.45) -- (-1.30, -1.45);
+        \draw[->, gray!80!black, semithick] (-2.35, -1.45) -- ({-2.35 + 1.05*cos(32)}, {-1.45 + 1.05*sin(32)})
+            node[right=1pt, font=\footnotesize] {$\mathbf{e}'_1$};
+        \draw[->, gray!80!black, semithick] (-2.35, -1.45) -- ({-2.35 - 1.05*sin(32)}, {-1.45 + 1.05*cos(32)})
+            node[above=1pt, font=\footnotesize] {$\mathbf{e}'_2$};
+        \draw[->, red!70!black] (-1.70, -1.45) arc[start angle=0, end angle=32, radius=0.65]
+            node[midway, right=1pt, font=\footnotesize] {$\alpha$};
+
+        \draw[dashed, gray!50] (-0.70, -0.70) rectangle (0.70, 0.70);
+
+        \begin{scope}[rotate=32]
+            \fill[red!7, fill opacity=0.85] (-0.70, -0.70) rectangle (0.70, 0.70);
+            \draw[thick, red!70!black] (-0.70, -0.70) rectangle (0.70, 0.70);
+
+            \draw[->, thick, red!75!black] (0.70, 0) -- (1.45, 0) node[right=2pt] {$\sigma'_{11}$};
+            \draw[->, thick, red!75!black] (-0.70, 0) -- (-1.42, 0);
+            \draw[->, thick, red!75!black] (0, 0.70) -- (0, 1.45) node[above=2pt] {$\sigma'_{22}$};
+            \draw[->, thick, red!75!black] (0, -0.70) -- (0, -1.42);
+
+            \draw[->, semithick, orange!85!black] (0.86, -0.45) -- (0.86, 0.45);
+            \draw[->, semithick, orange!85!black] (-0.86, 0.45) -- (-0.86, -0.45);
+            \draw[->, semithick, orange!85!black] (-0.45, 0.86) -- (0.48, 0.86)
+                node[above right=0pt, font=\footnotesize] {$\sigma'_{12}$};
+            \draw[->, semithick, orange!85!black] (0.45, -0.86) -- (-0.45, -0.86);
+        \end{scope}
+        \fill[black] (0,0) circle (1.5pt) node[below right=1pt, font=\footnotesize] {$P$};
+
+        \node[below] at (-0.1, -1.85) {\textbf{(b) 观察者乙旋转 $\alpha$ 后的坐标基 $\{\mathbf{e}'_1,\mathbf{e}'_2\}$}};
+    \end{scope}
+\end{tikzpicture}
+\end{document}

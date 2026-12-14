@@ -1,0 +1,58 @@
+\documentclass[tikz, border=4pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[
+        width=11.6cm,
+        height=7.4cm,
+        axis lines=middle,
+        xmin=-1.45, xmax=1.62,
+        ymin=-1.18, ymax=1.48,
+        xlabel={$\theta\ (\mathrm{rad})$},
+        ylabel={函数值},
+        xlabel style={at={(axis description cs:1.0,0.45)}, anchor=south east, font=\small},
+        ylabel style={at={(axis description cs:0.48,1.0)}, anchor=north west, font=\small},
+        xtick={-1.0, 1.0},
+        xticklabels={$-1.0$, $1.0$},
+        ytick={-1.0, -0.5, 0.5, 1.0},
+        tick label style={font=\footnotesize},
+        legend style={
+            at={(0.02, 0.97)},
+            anchor=north west,
+            font=\footnotesize,
+            draw=gray!60,
+            fill=white,
+            fill opacity=0.94,
+            cells={anchor=west}
+        },
+        samples=120,
+        grid=both,
+        grid style={line width=0.2pt, draw=gray!20},
+    ]
+        \fill[green!14, opacity=0.7] (axis cs:-0.25,-1.18) rectangle (axis cs:0.25,1.48);
+        \draw[dashed, green!50!black] (axis cs:-0.25,-1.18) -- (axis cs:-0.25,1.48);
+        \draw[dashed, green!50!black] (axis cs:0.25,-1.18) -- (axis cs:0.25,1.48);
+
+        \addplot[blue!70!black, very thick, domain=-1.38:1.38] {sin(deg(x))};
+        \addlegendentry{精确几何项 $\sin\theta$}
+
+        \addplot[red!75!black, thick, dashed, domain=-1.22:1.22] {x};
+        \addlegendentry{一阶泰勒线性化 $\theta$}
+
+        \addplot[orange!85!black, very thick, domain=-1.38:1.38] {1 - cos(deg(x))};
+        \addlegendentry{精确变形项 $1-\cos\theta$}
+
+        \addplot[purple!75!black, thick, dashdotted, domain=-1.38:1.38] {0.5*x^2};
+        \addlegendentry{二阶泰勒抛物线 $\tfrac{1}{2}\theta^2$}
+
+        \node[green!40!black, fill=green!8, inner sep=1.5pt, font=\footnotesize\bfseries, align=center]
+            at (axis cs:0.0, -0.88) {小变形区\\[-1pt] $|\theta|\le 0.25$};
+        \node[gray!75!black, fill=white, fill opacity=0.9, text opacity=1, inner sep=2pt, font=\footnotesize, align=left]
+            at (axis cs:0.98, -0.58) {大变形区（$|\theta|>0.25$）：\\高阶非线性项显著分离};
+    \end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,45 @@
+% Copyright (C) 2026 Zang Xuanyi (original file from https://github.com/ZangXuanyi/fai-for-dbd)
+% Modified by Qin Tianhao on 2026-12-14: replaced chapter includes with FMSE-handbook placeholders.
+% This LaTeX source file is licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+
+\documentclass[openany,heading,oneside,fontset=fandol]{ctexbook}
+\input{preamble}
+
+% \includeonly{chapters/placeholder}
+
+\begin{document}
+\maketitle
+
+\frontmatter
+\include{licence}
+
+\include{chapters/preface}
+
+{\hypersetup{linkcolor=black}\tableofcontents}
+
+\mainmatter
+\begin{LARGE}
+
+\chapter*{本手册阅读建议}
+
+% TODO: 目录确定后可按需微调此处的阅读建议说明
+
+本手册面向零基础起步的土木与结构工程同学编写。
+
+如果你\textbf{尚未系统学习过微积分、线性代数或张量分析}，非常建议先翻到附录阅读《结构工程的数学基础》。
+
+第一遍阅读时，可以跳过文中所有的推导证明（左侧带有\textcolor{red}{红色标识}），只看物理背景与结论，先有个感性认识。——当然，感性认识肯定不够，后续还是要回过头来把推导看懂。
+
+\end{LARGE}
+
+% TODO: 详细目录规划完成后，在此处按顺序挂载各章 \include{chapters/xxx}
+\include{chapters/placeholder}
+
+\appendix
+\include{chapters/math}
+
+\backmatter
+\addcontentsline{toc}{chapter}{参考文献}
+\printbibliography[title=参考文献]
+
+\end{document}

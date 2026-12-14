@@ -1,0 +1,58 @@
+\documentclass[tikz, border=4pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth]
+    \begin{axis}[
+        width=10.2cm,
+        height=7.8cm,
+        xmin=-0.75, xmax=3.65,
+        ymin=-0.35, ymax=3.25,
+        xlabel={自由度分量 $u_1$（或模型参数 $\theta_1$）},
+        ylabel={自由度分量 $u_2$（或模型参数 $\theta_2$）},
+        label style={font=\small},
+        tick label style={font=\footnotesize},
+        view={0}{90},
+        grid=both,
+        grid style={gray!15},
+    ]
+        \foreach \c/\col in {0.18/blue!75!black, 0.55/blue!60!black, 1.15/blue!48!black, 2.0/blue!38!black, 3.1/blue!28!black} {
+            \addplot[
+                domain=0:360,
+                samples=100,
+                thick,
+                color=\col,
+                forget plot
+            ] (
+                {2.0 + sqrt(\c)*(0.788*cos(x)/sqrt(1.712) - 0.615*sin(x)/sqrt(0.888))},
+                {1.4 + sqrt(\c)*(0.615*cos(x)/sqrt(1.712) + 0.788*sin(x)/sqrt(0.888))}
+            );
+        }
+
+        \addplot[only marks, mark=*, mark size=2.2pt, black] coordinates {(0.35, 2.35)};
+        \node[above right=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, font=\footnotesize]
+            at (axis cs:0.38, 2.38) {当前状态 $\mathbf{u}^{(0)}$};
+
+        \draw[->, very thick, orange!85!black]
+            (axis cs:0.35, 2.35) -- (axis cs:-0.35, 2.53)
+            node[above, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, font=\footnotesize]
+            {$\nabla \Pi(\mathbf{u}^{(0)})$};
+
+        \draw[->, very thick, red!75!black] (axis cs:0.35, 2.35) -- (axis cs:1.12, 2.16);
+        \draw[->, very thick, red!75!black] (axis cs:1.12, 2.16) -- (axis cs:1.58, 1.82);
+        \draw[->, very thick, red!75!black] (axis cs:1.58, 1.82) -- (axis cs:1.85, 1.56);
+        \draw[->, very thick, red!75!black] (axis cs:1.85, 1.56) -- (axis cs:1.98, 1.42);
+        \node[red!75!black, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, font=\footnotesize, below left=2pt]
+            at (axis cs:1.30, 1.78) {$-\nabla \Pi$ 寻优路径};
+
+        \addplot[only marks, mark=star, mark size=3.8pt, thick, red!80!black]
+            coordinates {(2.0, 1.4)};
+        \node[below right=2pt, fill=white, fill opacity=0.9, text opacity=1, text=blue!65!black, inner sep=1.5pt, font=\footnotesize\bfseries]
+            at (axis cs:2.02, 1.33) {驻点 $\mathbf{u}^*\ (\nabla \Pi = \mathbf{0})$};
+    \end{axis}
+\end{tikzpicture}
+\end{document}
