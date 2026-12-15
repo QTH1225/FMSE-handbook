@@ -7,13 +7,33 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '手动发版标签（如 v0.1.0；若仅测试编译不发版请留空）'
+        required: false
+        default: ''
+        type: string
+      release_name:
+        description: 'Release 标题（可选，默认与标签名一致）'
+        required: false
+        default: ''
+        type: string
+      prerelease:
+        description: '是否标记为预发布版（Pre-release）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build_latex:
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.check_pages.outputs.ready }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -34,8 +54,98 @@ jobs:
           name: FMSE-handbook-pdf
           path: FMSE-handbook.pdf
 
-      - name: Create GitHub Release on version tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Check GitHub Pages status
+        id: check_pages
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          build_type=$(curl -s \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" | jq -r '.build_type // empty')
+          if [[ "$build_type" == "workflow" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### 提示：GitHub Pages 在线预览尚未开启"
+              echo "前往仓库 **Settings -> Pages -> Build and deployment -> Source**，选择 **GitHub Actions** 后，每次推送将自动同步在线 PDF 阅读页。"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Prepare GitHub Pages site
+        if: steps.check_pages.outputs.ready == 'true'
+        run: |
+          mkdir -p _site
+          cp FMSE-handbook.pdf _site/FMSE-handbook.pdf
+          cat <<'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>现代结构工程师基础手册（FMSE-Handbook）</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #1e1e1e; color: #f0f0f0; }
+              body { display: flex; flex-direction: column; }
+              header { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: #252526; border-bottom: 1px solid #3c3c3c; gap: 12px; flex-wrap: wrap; }
+              .title { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+              .actions { display: flex; gap: 10px; align-items: center; }
+              .btn { display: inline-block; padding: 6px 12px; border-radius: 5px; font-size: 13px; text-decoration: none; color: #ffffff; background: #3a3d41; transition: background 0.15s; }
+              .btn:hover { background: #4b4f55; }
+              .btn-primary { background: #0e639c; }
+              .btn-primary:hover { background: #1177bb; }
+              main { flex: 1; width: 100%; overflow: hidden; }
+              iframe { width: 100%; height: 100%; border: none; background: #2d2d2d; }
+            </style>
+          </head>
+          <body>
+            <header>
+              <div class="title">现代结构工程师基础手册（FMSE-Handbook）</div>
+              <div class="actions">
+                <a class="btn btn-primary" href="./FMSE-handbook.pdf" download="FMSE-handbook.pdf">下载 PDF</a>
+                <a class="btn" href="./FMSE-handbook.pdf" target="_blank" rel="noopener">直链打开</a>
+                <a class="btn" href="https://github.com/QTH1225/FMSE-handbook" target="_blank" rel="noopener">GitHub 仓库</a>
+              </div>
+            </header>
+            <main>
+              <iframe src="./FMSE-handbook.pdf" title="现代结构工程师基础手册 PDF 在线预览"></iframe>
+            </main>
+          </body>
+          </html>
+          EOF
+
+      - name: Configure GitHub Pages
+        if: steps.check_pages.outputs.ready == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: steps.check_pages.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Create GitHub Release (manual tag or manual dispatch)
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: ${{ inputs.release_name || inputs.release_tag || github.ref_name }}
+          prerelease: ${{ inputs.prerelease || false }}
+          generate_release_notes: true
           files: FMSE-handbook.pdf
+
+  deploy_pages:
+    if: needs.build_latex.outputs.pages_ready == 'true'
+    needs: build_latex
+    runs-on: ubuntu-latest
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
