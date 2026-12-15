@@ -16,15 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Compile LaTeX document with LuaLaTeX
-        uses: xu-cheng/latex-action@v3
+        uses: xu-cheng/latex-action@v4
         with:
           root_file: main.tex
           latexmk_use_lualatex: true
-          args: -lualatex -shell-escape -interaction=nonstopmode
-          extra_system_packages: python3-pygments
+          latexmk_shell_escape: true
 
       - name: Rename compiled PDF
         run: cp main.pdf FMSE-handbook.pdf
